@@ -1,0 +1,657 @@
+{#- ===================================================================================
+    HUB — dynamic BGP on loopback, one dial-up overlay per spoke transport. FortiOS 7.6.8.
+    Rendered per hub from terraform `inventory` (render.py). Day-0 (interfaces, default
+    route, LAN-out policy, admin) is already on the box from the Terraform bootstrap.
+
+    Stages (render.py --stages):
+      A  loopbacks, dial-up phase1/2 (network-id = hub_id*10 + transport index, unique
+         across hubs), OVERLAY zone, policies
+      B  BGP: neighbor-group + neighbor-range (dynamic spokes), loopback summary + LAN
+      E  hub-to-spoke steering from the spoke's embedded SLA priorities (remote health check),
+         and detection of a silent overlay by probe timeout
+      F  ADVPN 2.0 support: advertise the covering routes (hubs do not reflect spoke routes)
+      H  OPTIONAL: the hub's own health check and one rule per spoke (closes the window in which
+         a just-returned overlay is the hub's best route). Rendered from the spoke list, so it
+         has to be rendered and pushed again when a spoke is added.
+      K  re-key: network-id + PSK on every phase1 (PSK rotation / overlay renumbering)
+      R  read-only login for demos: admin profile `demo_readonly` + account (password from
+         secrets.local.yaml, key readonly_password)
+      Y  FortiClient EMS Cloud connector (hub only). Needs an approval in EMS afterwards
+      Z  ZTNA application gateway on the WAN address (TCP 9443, hub only): local user + group,
+         basic authentication, access-proxy VIP. Push once per hub. Needs stage Y
+      X  ZTNA destinations (hub only): TCP forwarding to a web server on the hub LAN and, across
+         the overlay, to every spoke FortiGate and the web server behind it. Full ZTNA policies
+         (proxy-policy) + an IP pool for the overlay. Rendered from the spoke list, so render
+         and push it again when a spoke is added. Needs stage Z
+
+    Section order follows the FortiOS dependency order (physical/loopback interfaces →
+    phase1 creates tunnels → phase2 → addresses → static → route-map → bgp → sdwan → policy).
+    Pattern sources: FortiOS 7.6.4 admin guide "Dynamic BGP on loopback dual hub example",
+    MSSP architecture "Dynamic BGP on loopback — dual-hub region", Agentic-SDWAN-Workflow
+    ATOMIC_HUB_TEMPLATE (7.6.5, tested).
+    =================================================================================== -#}
+# ==== {{ hub.hostname }} ({{ hub.key }}) :: stages {{ stages|join('') }} ====
+{% if 'A' in stages %}
+# ---------------------------------------------------------------------------
+# Stage A — loopbacks, dial-up overlays, OVERLAY zone, loopback/LAN policies
+# Hub DPD (on-idle, {{ hub_dpd_retryinterval }} s x {{ hub_dpd_retrycount }}) is housekeeping only: it removes a dead child tunnel
+# after about 20 s. Failover does not wait for it; the remote health check in
+# stage E moves traffic off a silent overlay first. The spoke probes every
+# overlay twice a second, so a healthy tunnel is never idle and DPD sends
+# nothing in steady state.
+# ---------------------------------------------------------------------------
+config system settings
+    set location-id {{ hub.bgp_lo }}
+end
+config system interface
+    edit "BGP-Lo"
+        set vdom "root"
+        set type loopback
+        set ip {{ hub.bgp_lo }} 255.255.255.255
+        set allowaccess ping
+        set alias "BGP peering loopback"
+    next
+    edit "HUB-Lo"
+        set vdom "root"
+        set type loopback
+        set ip {{ hub.hc_lo }} 255.255.255.255
+        set allowaccess ping
+        set alias "Spoke HC target"
+    next
+end
+config vpn ipsec phase1-interface
+{% for t in transports %}
+    edit "EDGE_{{ t.name }}"
+        set type dynamic
+        set interface "{{ hub.wan.port }}"
+        set ike-version 2
+        set peertype any
+        set net-device disable
+        set proposal {{ proposal }}
+        set add-route disable
+        set dpd on-idle
+        set dhgrp {{ dhgrp }}
+        set auto-discovery-sender enable
+        set network-overlay enable
+        set network-id {{ hub.hub_id * 10 + t.index }}
+        set exchange-ip-addr4 {{ hub.bgp_lo }}
+        set psksecret {{ psk }}
+        set dpd-retrycount {{ hub_dpd_retrycount }}
+        set dpd-retryinterval {{ hub_dpd_retryinterval }}
+    next
+{% endfor %}
+end
+config vpn ipsec phase2-interface
+{% for t in transports %}
+    edit "EDGE_{{ t.name }}"
+        set phase1name "EDGE_{{ t.name }}"
+        set proposal {{ proposal }}
+        set dhgrp {{ dhgrp }}
+    next
+{% endfor %}
+end
+config firewall address
+    edit "LOOPBACK_SUMMARY"
+        set subnet {{ loopback_summary.net }} {{ loopback_summary.mask }}
+        set comment "every spoke and hub loopback"
+    next
+    edit "{{ hub.hostname }}-LAN"
+        set subnet {{ hub.lan.net }} {{ hub.lan.mask }}
+    next
+end
+config router static
+    edit 100
+        set dst {{ loopback_summary.net }} {{ loopback_summary.mask }}
+        set blackhole enable
+        set distance 254
+        set comment "anchor so BGP network {{ loopback_summary.cidr }} is advertised"
+    next
+end
+config system sdwan
+    set status enable
+    config zone
+        edit "OVERLAY"
+        next
+    end
+    config members
+{% for t in transports %}
+        edit {{ t.index }}
+            set interface "EDGE_{{ t.name }}"
+            set zone "OVERLAY"
+        next
+{% endfor %}
+    end
+end
+config firewall policy
+    edit 10
+        set name "OVERLAY to HUB-Lo (health check)"
+        set srcintf "OVERLAY"
+        set dstintf "HUB-Lo"
+        set action accept
+        set srcaddr "all"
+        set dstaddr "all"
+        set schedule "always"
+        set service "ALL"
+    next
+    edit 11
+        set name "OVERLAY to BGP-Lo (peering)"
+        set srcintf "OVERLAY"
+        set dstintf "BGP-Lo"
+        set action accept
+        set srcaddr "all"
+        set dstaddr "all"
+        set schedule "always"
+        set service "PING" "BGP"
+    next
+    edit 12
+        set name "BGP-Lo to OVERLAY"
+        set srcintf "BGP-Lo"
+        set dstintf "OVERLAY"
+        set action accept
+        set srcaddr "all"
+        set dstaddr "all"
+        set schedule "always"
+        set service "PING" "BGP"
+    next
+    edit 13
+        set name "OVERLAY to LAN"
+        set srcintf "OVERLAY"
+        set dstintf "{{ hub.lan.port }}"
+        set action accept
+        set srcaddr "all"
+        set dstaddr "{{ hub.hostname }}-LAN"
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+    edit 14
+        set name "LAN to OVERLAY"
+        set srcintf "{{ hub.lan.port }}"
+        set dstintf "OVERLAY"
+        set action accept
+        set srcaddr "{{ hub.hostname }}-LAN"
+        set dstaddr "all"
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+    edit 15
+        set name "OVERLAY to OVERLAY (via hub)"
+        set srcintf "OVERLAY"
+        set dstintf "OVERLAY"
+        set action accept
+        set srcaddr "all"
+        set dstaddr "all"
+        set schedule "always"
+        set service "ALL"
+    next
+end
+{% endif %}
+{% if 'B' in stages %}
+# ---------------------------------------------------------------------------
+# Stage B — BGP (dynamic neighbors from the spoke loopback range)
+# link-down-failover MUST stay disabled on loopback peering. Enabled (the habit from
+# BGP-per-overlay designs) the hub sends a Cease as soon as the one tunnel the TCP
+# session happens to ride goes down, although the spoke loopback is still reachable
+# over the other overlays. Measured in this lab: both sessions reset on a double
+# transport failure with it enabled.
+# ---------------------------------------------------------------------------
+config router route-map
+    edit "LOCAL_REGION"
+        config rule
+            edit 1
+                set set-community "no-export"
+            next
+        end
+    next
+end
+config router bgp
+    set as {{ as_number }}
+    set router-id {{ hub.bgp_lo }}
+    set keepalive-timer 15
+    set holdtime-timer 45
+    set ibgp-multipath enable
+    set recursive-next-hop enable
+    set graceful-restart enable
+    config neighbor-group
+        edit "EDGE"
+            set advertisement-interval 1
+            set capability-graceful-restart enable
+            set link-down-failover disable
+            set next-hop-self enable
+            set soft-reconfiguration enable
+            set interface "BGP-Lo"
+            set remote-as {{ as_number }}
+            set update-source "BGP-Lo"
+        next
+    end
+    config neighbor-range
+        edit 1
+            set prefix {{ spoke_loopback_range.net }} {{ spoke_loopback_range.mask }}
+            set neighbor-group "EDGE"
+        next
+    end
+    config network
+        edit 1
+            set prefix {{ loopback_summary.net }} {{ loopback_summary.mask }}
+            set route-map "LOCAL_REGION"
+        next
+        edit 2
+            set prefix {{ hub.lan.net }} {{ hub.lan.mask }}
+        next
+    end
+end
+{% endif %}
+{% if 'E' in stages %}
+# ---------------------------------------------------------------------------
+# Stage E - symmetric steering from the spoke's embedded SLA priorities (7.6).
+# The hub sends no probes of its own. Each spoke embeds, in the HUB_HC probes it
+# sends over every overlay, its SLA verdict for that overlay and the route
+# priority it wants the hub to use (priority-in-sla / priority-out-sla on the
+# spoke member). The hub stamps that priority on the IKE route to the spoke
+# loopback over that tunnel, and recursive-inherit-priority carries it onto the
+# BGP routes behind the spoke. Lowest priority value wins, so hub-to-spoke
+# traffic follows the same overlay order the spoke uses, and leaves an overlay
+# the moment the spoke reports it out of SLA.
+# Hard failures: a blackholed overlay cannot report its own failure, its probes
+# just stop. The hub declares the overlay dead after failtime x
+# remote-probe-timeout without a probe and stamps priority-out-sla from ITS OWN
+# sla entry on the route over that overlay. Measured hub-to-spoke loss on 7.6.8:
+# 1000 ms x 1 = 1.1 to 1.9 s, 2000 ms x 1 = 2.9 s, 1000 ms x 3 = 3.8 s.
+# priority-out-sla is mandatory here: left at 0 a dead overlay gets route
+# priority 1, which makes it the BEST route until DPD removes the tunnel. It
+# must be worse than every priority-out-sla a spoke embeds.
+# ---------------------------------------------------------------------------
+config system sdwan
+    config health-check
+        edit "HUB_HC"
+            set detect-mode remote
+            set remote-probe-timeout {{ remote_probe_timeout }}
+            set failtime {{ hub_hc_failtime }}
+            set recoverytime {{ hub_hc_recoverytime }}
+            set sla-id-redistribute 1
+            set members {{ transports|map(attribute='index')|join(' ') }}
+            config sla
+                edit 1
+                    set link-cost-factor remote
+                    set priority-out-sla {{ hub_priority_out_sla }}
+                next
+            end
+        next
+    end
+end
+config router bgp
+    set recursive-inherit-priority enable
+end
+{% endif %}
+{% if 'F' in stages %}
+# ---------------------------------------------------------------------------
+# Stage F - what ADVPN 2.0 with dynamic BGP needs from a hub: covering routes.
+# The hub does not reflect spoke routes (no route-reflector-client), so spoke A
+# never learns spoke B's LAN from it. The hub advertises covering routes instead
+# (by default the three private ranges); A sends the first packets for B to a hub,
+# the hub forwards them (policy "OVERLAY to OVERLAY") and, because the dial-up
+# phase1 has auto-discovery-sender, tells A that a shortcut is possible. After the
+# shortcut is up the two spokes peer directly and exchange their exact prefixes.
+# A covering route may cover what sits behind one hub: that hub advertises its own
+# LAN exactly (stage B), and the more specific route wins. When that hub is gone,
+# the other hub receives the traffic and drops it at the anchor route below.
+# Each anchor is a blackhole with distance 254: it only puts the prefix into the
+# routing table so BGP may advertise it, and it drops what no spoke has announced.
+# The hub needs no ADVPN 2.0 setting in its SD-WAN zone; path selection is done
+# by the spokes.
+# ---------------------------------------------------------------------------
+config router static
+{% for s in spoke_lan_summaries %}
+    edit {{ 100 + loop.index }}
+        set dst {{ s.net }} {{ s.mask }}
+        set blackhole enable
+        set distance 254
+        set comment "anchor so BGP network {{ s.cidr }} is advertised"
+    next
+{% endfor %}
+end
+config router bgp
+    config network
+{% for s in spoke_lan_summaries %}
+        edit {{ 2 + loop.index }}
+            set prefix {{ s.net }} {{ s.mask }}
+        next
+{% endfor %}
+    end
+end
+{% endif %}
+{% if 'H' in stages %}
+# ---------------------------------------------------------------------------
+# Stage H (OPTIONAL) - the hub's own health check and one rule per spoke.
+# What it is for: with stage E alone the hub steers on what each spoke reports.
+# A tunnel that has just re-established has not reported yet, and for up to a
+# second its route is the hub's best one (priority 1). Measured: on every
+# restore each hub sends about 5 packets out the just-returned overlay, and
+# four restores in ten lost hub-to-spoke traffic.
+# With this stage the hub also probes each spoke through every overlay that
+# spoke has, and a rule for the spoke's LAN uses an overlay only while the
+# hub's own probe over it passes. Among the overlays that pass, the route
+# priority the spoke embeds (stage E) still chooses: that is what
+# `tie-break fib-best-match` does. With `cfg-order` the rule ignores the
+# spoke's priority (measured: the hub stayed on an overlay the spoke had
+# demoted).
+# The probe target is the spoke's LAN interface address, not its BGP loopback:
+# the hub probes from its own BGP loopback, and probe and BGP session should
+# not share both addresses. The spoke needs `allowaccess ping` on the LAN port.
+# `update-static-route disable` is mandatory: the EDGE_* interfaces are shared
+# by every spoke.
+# One generic rule for all spoke LANs on the remote health check HUB_HC does
+# NOT work: a rule judges a dial-up member as a whole, and the member stays
+# alive while any spoke's tunnel on it is healthy (measured: 20 s of loss).
+# Cost: one health check, one address and one rule per spoke on every hub, and
+# two probes a second per spoke per overlay. Re-render and push this stage when
+# a spoke is added.
+# ---------------------------------------------------------------------------
+config firewall address
+{% for s in spokes %}
+    edit "SPOKE{{ s.site_id }}_LAN"
+        set subnet {{ s.lan.net }} {{ s.lan.mask }}
+        set comment "{{ s.hostname }} LAN"
+    next
+{% for v in s.vlans %}
+    edit "SPOKE{{ s.site_id }}_{{ v.name }}"
+        set subnet {{ v.net }} {{ v.mask }}
+        set comment "{{ s.hostname }} {{ v.name }}"
+    next
+{% endfor %}
+{% endfor %}
+end
+config system sdwan
+    config health-check
+{% for s in spokes %}
+        edit "SPOKE_{{ s.site_id }}"
+            set server "{{ s.lan.ip }}"
+            set source {{ hub.bgp_lo }}
+            set interval 500
+            set failtime {{ spoke_hc_failtime }}
+            set recoverytime {{ spoke_hc_recoverytime }}
+            set update-cascade-interface disable
+            set update-static-route disable
+            set members {{ s.transports|map(attribute='index')|join(' ') }}
+            config sla
+                edit 1
+                    set link-cost-factor latency jitter packet-loss
+                    set latency-threshold 250
+                    set jitter-threshold 50
+                    set packetloss-threshold 5
+                next
+            end
+        next
+{% endfor %}
+    end
+    config service
+{% for s in spokes %}
+        edit {{ s.site_id }}
+            set name "TO-SPOKE-{{ s.site_id }}"
+            set mode sla
+            set dst {{ s.dst_addresses }}
+            set tie-break fib-best-match
+            set priority-members {{ s.transports|map(attribute='index')|join(' ') }}
+            config sla
+                edit "SPOKE_{{ s.site_id }}"
+                    set id 1
+                next
+            end
+        next
+{% endfor %}
+    end
+end
+{% endif %}
+{% if 'K' in stages %}
+# ---------------------------------------------------------------------------
+# Stage K - re-key: set the overlay network-id and the PSK on every phase1.
+# Use it to rotate the PSK or to renumber the overlays. Every overlay on this
+# device drops until the other end has the same values, so push K to all
+# devices in one window (management does not ride the overlays).
+# ---------------------------------------------------------------------------
+config vpn ipsec phase1-interface
+{% for t in transports %}
+    edit "EDGE_{{ t.name }}"
+        set network-id {{ hub.hub_id * 10 + t.index }}
+        set psksecret {{ psk }}
+    next
+{% endfor %}
+end
+{% endif %}
+{% if 'R' in stages %}
+# ---------------------------------------------------------------------------
+# Stage R - read-only login for demos (internal and partner viewers).
+# Profile: read on everything except administrator accounts and firmware
+# updates. CLI: get, show and diagnose (`diagnose sys` needs mnt read). No config, no execute.
+# The password line comes first, so an aborted push never leaves the account
+# without one. Not part of the Terraform bootstrap: push R again after a rebuild.
+# ---------------------------------------------------------------------------
+config system accprofile
+    edit "demo_readonly"
+        set comments "Read-only: view everything, change nothing"
+        set secfabgrp read
+        set ftviewgrp read
+        set authgrp read
+        set sysgrp custom
+        set netgrp read
+        set loggrp read
+        set fwgrp read
+        set vpngrp read
+        set utmgrp read
+        set wanoptgrp read
+        set wifi read
+        set cli-diagnose enable
+        set cli-get enable
+        set cli-show enable
+        set cli-exec disable
+        set cli-config disable
+        set system-execute-ssh disable
+        set system-execute-telnet disable
+        config sysgrp-permission
+            set admin none
+            set upd none
+            set cfg read
+            set mnt read
+        end
+    next
+end
+config system admin
+    edit "{{ readonly_user }}"
+        set password {{ readonly_password }}
+        set accprofile "demo_readonly"
+        set comments "Shared read-only login for demos"
+    next
+end
+{% endif %}
+{% if 'Y' in stages %}
+# ---------------------------------------------------------------------------
+# Stage Y - FortiClient EMS Cloud connector. Stage Z admits nobody without it:
+# the hub needs the EMS certificate authority to check a client's certificate.
+# The hub finds the EMS Cloud instance through its own FortiCloud registration.
+# The account must carry the EMS Cloud entitlement: `diagnose test update info`
+# shows an FCEM line under "Account contracts".
+# After the push:
+#   1. approve the FortiGate in EMS: Fabric & Connectors > Fabric Devices
+#   2. `diagnose test application fcnacd 2` must show "verified identity: true"
+#      and "Websocket status: connected"
+# Kept apart from stage Z because it has its own life cycle (an approval outside
+# the FortiGate). Do not push it again onto a connector that is already verified:
+# that was never tested.
+# A self-hosted EMS uses `set server <address>` + `set https-port 443` instead of
+# the cloud line (not rendered here).
+# ---------------------------------------------------------------------------
+config endpoint-control fctems
+    edit 1
+        set status enable
+        set name "{{ ems_connector_name }}"
+        set fortinetone-cloud-authentication enable
+    next
+end
+{% endif %}
+{% if 'Z' in stages %}
+# ---------------------------------------------------------------------------
+# Stage Z - ZTNA application gateway on the hub's WAN address, TCP {{ ztna_port }}.
+# A FortiClient registered to EMS reaches private addresses through this hub
+# (TCP forwarding over HTTPS): a web server on the hub LAN, and across the SD-WAN
+# overlay each spoke FortiGate (SSH, GUI) and the web server behind each spoke.
+# Order of checks on every connection: device certificate issued by EMS, then the
+# local user, then the proxy policy (user group + destination).
+# Needs stage Y (EMS connector, approved in EMS) and TCP {{ ztna_port }} open to the WAN
+# interface in the cloud security group. Verified end to end on 7.6.8 (2026-11-22).
+#
+# Why it is built this way (each line cost a failed test, see the skill file
+# skills/ztna-access-proxy/SKILL.md):
+#   - FULL ZTNA policy (config firewall proxy-policy), not a firewall policy.
+#     TCP forwarding with a user group does not authenticate through a simple
+#     firewall policy: no login prompt, error 061 "no policy was matched".
+#   - NO firewall policy may have this VIP as its destination. One such policy,
+#     even an unrelated one, takes the traffic away from the proxy policies.
+#   - The authentication rule is bound to the WAN interface with ip-based disable,
+#     as in Fortinet's AWS and Azure ZTNA templates.
+#   - extip is the WAN interface's own private address: the cloud maps the public
+#     address to it. No virtual host ("Any Host") works behind that NAT.
+#   - A hub cannot publish its OWN addresses (GUI, SSH): the access proxy refuses
+#     local services with "403 incorrect proxy service". Spoke FortiGates are fine.
+#   - Destinations across the overlay need the IP pool: without it the proxy sends
+#     from an address the spoke has no overlay route back to. The pool address lies
+#     inside this hub's LAN prefix, which only this hub advertises.
+#   - The pool must NOT be used toward the hub's own LAN: nothing on that LAN owns
+#     the pool address, so the server's reply is lost. Hence two proxy policies.
+#   - TCP 443 is not used: it is the IKE-over-TCP port (ike-tcp-port).
+# This stage is the gateway itself (user, authentication, VIP). Push it ONCE per
+# hub: FortiOS refuses `set extintf` on a VIP that is in use, even with the value
+# it already has. What the gateway publishes is stage X, which can be pushed again.
+# A new hub takes the stages in this order: Y, approval in EMS, then Z and X.
+# Remove with: delete proxy-policy 2 and 1, access-proxy, vip, ippool, the ZTNA-*
+# addresses, authentication rule, scheme, group, user (in that order).
+# ---------------------------------------------------------------------------
+config system settings
+    set gui-explicit-proxy enable
+end
+config user local
+    edit "{{ ztna_user }}"
+        set type password
+        set passwd {{ ztna_password }}
+    next
+end
+config user group
+    edit "ZTNA-Demo-Users"
+        set member "{{ ztna_user }}"
+    next
+end
+config authentication scheme
+    edit "ZTNA-Local-Basic"
+        set method basic
+        set user-database "local-user-db"
+    next
+end
+config authentication rule
+    edit "ZTNA-Auth"
+        set srcintf "{{ hub.wan.port }}"
+        set srcaddr "all"
+        set ip-based disable
+        set active-auth-method "ZTNA-Local-Basic"
+    next
+end
+config firewall vip
+    edit "ZTNA-WAN"
+        set type access-proxy
+        set extip {{ hub.wan.ip }}
+        set extintf "{{ hub.wan.port }}"
+        set server-type https
+        set extport {{ ztna_port }}
+        set ssl-certificate "Fortinet_SSL"
+    next
+end
+{% endif %}
+{% if 'X' in stages %}
+# ---------------------------------------------------------------------------
+# Stage X - ZTNA destinations: what the gateway of stage Z publishes. Addresses,
+# the IP pool, the real servers and the two proxy policies, rendered from the
+# inventory (spokes + test clients). Needs stage Z on the hub.
+# Unlike stage Z this stage can be pushed again: render and push it when a spoke
+# is added. It only adds and updates. A destination that left the inventory has
+# to be removed by hand: its real server, its address, and its name in proxy
+# policy 2. An API gateway must keep at least one real server at all times.
+# ---------------------------------------------------------------------------
+config firewall address
+{% if ztna.local %}
+    edit "{{ ztna.local.name }}"
+        set subnet {{ ztna.local.ip }} 255.255.255.255
+        set comment "{{ ztna.local.comment }}"
+    next
+{% endif %}
+{% for d in ztna.remote %}
+    edit "{{ d.name }}"
+        set subnet {{ d.ip }} 255.255.255.255
+        set comment "{{ d.comment }}"
+    next
+{% endfor %}
+end
+{% if ztna.remote %}
+config firewall ippool
+    edit "{{ ztna.pool_name }}"
+        set startip {{ ztna.pool_ip }}
+        set endip {{ ztna.pool_ip }}
+        set comments "ZTNA proxy source toward the overlay (inside this hub LAN prefix)"
+    next
+end
+{% endif %}
+config firewall access-proxy
+    edit "ZTNA-WAN"
+        set vip "ZTNA-WAN"
+        config api-gateway
+            edit 1
+                set url-map "/tcp"
+                set service tcp-forwarding
+                config realservers
+{% if ztna.local %}
+                    edit {{ ztna.local.id }}
+                        set address "{{ ztna.local.name }}"
+                        set mappedport {{ ztna.local.ports }}
+                    next
+{% endif %}
+{% for d in ztna.remote %}
+                    edit {{ d.id }}
+                        set address "{{ d.name }}"
+                        set mappedport {{ d.ports }}
+                    next
+{% endfor %}
+                end
+            next
+        end
+    next
+end
+config firewall proxy-policy
+{% if ztna.local %}
+    edit 1
+        set name "ZTNA-TCP-hub-lan"
+        set proxy access-proxy
+        set access-proxy "ZTNA-WAN"
+        set srcintf "{{ hub.wan.port }}"
+        set srcaddr "all"
+        set dstaddr "{{ ztna.local.name }}"
+        set action accept
+        set schedule "always"
+        set logtraffic all
+        set groups "ZTNA-Demo-Users"
+    next
+{% endif %}
+{% if ztna.remote %}
+    edit 2
+        set name "ZTNA-TCP-spokes"
+        set proxy access-proxy
+        set access-proxy "ZTNA-WAN"
+        set srcintf "{{ hub.wan.port }}"
+        set srcaddr "all"
+        set poolname "{{ ztna.pool_name }}"
+        set dstaddr {{ ztna.remote_names }}
+        set action accept
+        set schedule "always"
+        set logtraffic all
+        set groups "ZTNA-Demo-Users"
+    next
+{% endif %}
+end
+{% endif %}

@@ -1,0 +1,49 @@
+{
+ "targets": [
+  {
+   "device": "hub-1",
+   "lines": 455,
+   "sha256": "bdf601126a5f08a07deda26caef1fcc7a9f95eaabf4e172e9c1106e1ea02fbf3",
+   "stages": "ABEFH"
+  },
+  {
+   "device": "hub-2",
+   "lines": 455,
+   "sha256": "c664ec4efac9550ea648e97344da2eb15ccff2a2916e536de5b2b17093cefb7c",
+   "stages": "ABEFH"
+  },
+  {
+   "device": "spoke-1",
+   "lines": 659,
+   "sha256": "b3b19404c0cc29cd4e785b40a22449ecb9653ab8398029ba4e5b4c5b1079e495",
+   "stages": "ABDEFG"
+  },
+  {
+   "device": "spoke-2",
+   "lines": 602,
+   "sha256": "b5777701a4a34de9a9a62a33c278acfa6f0e9855dab6b420b78076b7e243a6ea",
+   "stages": "ABDEFG"
+  }
+ ],
+ "values": {
+  "psk": "<PSK>",
+  "readonly_password": "<READONLY_PASSWORD>",
+  "ztna_password": "<ZTNA_PASSWORD>"
+ },
+ "variants": [
+  {
+   "device": "spoke-2",
+   "lines": 638,
+   "name": "spoke-2.dhcp-wan2",
+   "sha256": "e9b0762d7dd718d09589ca1a2dd22e09a9e752549b5082679604e702a353ca07",
+   "stages": "ABDEFGI"
+  },
+  {
+   "device": "spoke-2",
+   "lines": 632,
+   "name": "spoke-2.dhcp-both-wans",
+   "sha256": "882a9d570ccf57e8f29a98b6968dedefa8e4596cca5316e7822059ee3e69d1db",
+   "stages": "ABDEFGI"
+  }
+ ]
+}

@@ -1,0 +1,921 @@
+{
+  "name": "dhoward-sdwan-provision",
+  "label": "DHOWARD SD-WAN Provision",
+  "version": "0.3.0",
+  "description": "FortiGate over SSH from FortiSOAR, and the SD-WAN lab's own provisioning run behind it: validate and render a site's configuration, check the device, snapshot, push, verify by reading back, restore. Every operation that contacts a FortiGate logs in once. Logins and the tunnel key are kept in the encrypted configuration. Sandbox build of daniel-howard-mssp.",
+  "publisher": "daniel-howard-mssp",
+  "cs_approved": false,
+  "cs_compatible": true,
+  "category": "network security",
+  "icon_small_name": "small.png",
+  "icon_large_name": "large.png",
+  "configuration": {
+    "fields": [
+      {
+        "title": "FortiGate address",
+        "name": "host",
+        "type": "text",
+        "visible": true,
+        "editable": true,
+        "required": false,
+        "description": "The address this box reaches the SSH port of a FortiGate on. Used when an operation names no address. Leave it empty in a customer's configuration: each site brings its own."
+      },
+      {
+        "title": "SSH port",
+        "name": "port",
+        "type": "integer",
+        "visible": true,
+        "editable": true,
+        "required": false,
+        "value": 22
+      },
+      {
+        "title": "Username",
+        "name": "username",
+        "type": "text",
+        "visible": true,
+        "editable": true,
+        "required": false,
+        "description": "An administrator on the FortiGate. Leave empty until a login is wanted."
+      },
+      {
+        "title": "Password",
+        "name": "password",
+        "type": "password",
+        "visible": true,
+        "editable": true,
+        "required": false,
+        "description": "Stored encrypted. The health check never uses it: only Device Status and Run Commands log in, once per call."
+      },
+      {
+        "title": "Timeout (s)",
+        "name": "timeout",
+        "type": "integer",
+        "visible": true,
+        "editable": true,
+        "required": false,
+        "value": 20
+      },
+      {
+        "title": "Customer values",
+        "name": "tenant",
+        "type": "textarea",
+        "visible": true,
+        "editable": true,
+        "required": false,
+        "description": "The values every site of one customer shares, as YAML or JSON in the SD-WAN lab's tenant format: schema_version, as_number, the loopback ranges, the circuit catalog (transports) and the hubs. Needed by Validate Site and Render Site. Leave empty in a configuration that is only one FortiGate."
+      },
+      {
+        "title": "Tunnel key",
+        "name": "psk",
+        "type": "password",
+        "visible": true,
+        "editable": true,
+        "required": false,
+        "description": "The IPsec pre-shared key of this customer's overlay. Stored encrypted. No operation returns it: a rendered configuration shows <PSK> in its place."
+      },
+      {
+        "title": "Ping targets",
+        "name": "verify_pings",
+        "type": "textarea",
+        "visible": true,
+        "editable": true,
+        "required": false,
+        "description": "Optional. One address behind each hub, as YAML or JSON: hub key, then address (hub-1: 10.0.0.10). Verify pings each of them from the site's LAN address and from every VLAN address. Left empty, Verify runs no ping."
+      }
+    ]
+  },
+  "operations": [
+    {
+      "operation": "runtime_check",
+      "title": "Runtime Check",
+      "annotation": "dhoward_sdwan_runtime_check",
+      "description": "Reports the Python version of the connector runtime, whether paramiko, Jinja2 and PyYAML can be imported, and whether the lab code inside the connector is what its pin says. Contacts no device.",
+      "category": "investigation",
+      "visible": true,
+      "enabled": true,
+      "parameters": [],
+      "output_schema": {
+        "python": "",
+        "executable": "",
+        "libraries": {},
+        "ssh_ready": "",
+        "render_ready": "",
+        "lab": {
+          "present": "",
+          "intact": "",
+          "different": [],
+          "lab_commit": "",
+          "schema_version": "",
+          "files": ""
+        }
+      }
+    },
+    {
+      "operation": "ssh_reach",
+      "title": "SSH Reach",
+      "annotation": "dhoward_sdwan_ssh_reach",
+      "description": "Makes an SSH handshake with the FortiGate and closes it. No login is attempted. Returns the SSH banner and the host key fingerprint.",
+      "category": "investigation",
+      "visible": true,
+      "enabled": true,
+      "parameters": [
+        {
+          "title": "FortiGate address",
+          "name": "host",
+          "type": "text",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Leave empty to use the address in the configuration."
+        }
+      ],
+      "output_schema": {
+        "reachable": "",
+        "port": "",
+        "ssh_banner": "",
+        "host_key_type": "",
+        "host_key_sha256": "",
+        "elapsed_ms": "",
+        "login_attempted": ""
+      }
+    },
+    {
+      "operation": "device_status",
+      "title": "Device Status",
+      "annotation": "dhoward_sdwan_device_status",
+      "description": "Logs in once with the configured login and runs `get system status`. Read-only. Never run it in a loop: FortiOS locks an administrator after three failed logins.",
+      "category": "investigation",
+      "visible": true,
+      "enabled": true,
+      "parameters": [
+        {
+          "title": "FortiGate address",
+          "name": "host",
+          "type": "text",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Leave empty to use the address in the configuration."
+        }
+      ],
+      "output_schema": {
+        "logged_in": "",
+        "login_attempts": "",
+        "lines": "",
+        "version": "",
+        "serial": "",
+        "hostname": "",
+        "operation_mode": "",
+        "ha_mode": ""
+      }
+    },
+    {
+      "operation": "run_commands",
+      "title": "Run Commands",
+      "annotation": "dhoward_sdwan_run_commands",
+      "description": "Logs in once and sends the CLI lines one by one. THIS WRITES: the lines are carried out on the FortiGate. It stops at the first line FortiOS refuses; lines before it stay applied, because FortiOS has no transaction. Check `ok` in the result, not the step status.",
+      "category": "remediation",
+      "visible": true,
+      "enabled": true,
+      "parameters": [
+        {
+          "title": "Commands",
+          "name": "commands",
+          "type": "textarea",
+          "visible": true,
+          "editable": true,
+          "required": true,
+          "description": "One CLI line per line. Blank lines and lines that start with # are dropped."
+        },
+        {
+          "title": "Stop at the first error",
+          "name": "stop_on_error",
+          "type": "checkbox",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "value": true,
+          "description": "Leave on for anything that changes a configuration. Turn off only for a list of read commands whose output may hold words such as invalid or duplicate."
+        },
+        {
+          "title": "Seconds to wait per line",
+          "name": "line_timeout",
+          "type": "integer",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "value": 20
+        },
+        {
+          "title": "FortiGate address",
+          "name": "host",
+          "type": "text",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Leave empty to use the address in the configuration."
+        }
+      ],
+      "output_schema": {
+        "ok": "",
+        "total": "",
+        "sent": "",
+        "not_sent": "",
+        "errors": "",
+        "stopped_at": "",
+        "session_error": "",
+        "login_attempts": "",
+        "elapsed_ms": "",
+        "results": [
+          {
+            "n": "",
+            "command": "",
+            "output": "",
+            "error": ""
+          }
+        ]
+      }
+    },
+    {
+      "operation": "validate_site",
+      "title": "Validate Site",
+      "annotation": "dhoward_sdwan_validate_site",
+      "description": "Checks the values of one site with the SD-WAN lab's own schema code and returns what it derives from them (loopback, stages, the addressing of each circuit). Contacts no device. A refused input is an answer, not a failed step: check `ok`, and read the reason in `refused`.",
+      "category": "investigation",
+      "visible": true,
+      "enabled": true,
+      "parameters": [
+        {
+          "title": "Site",
+          "name": "site",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "The values of the site in the lab's site format: schema_version, key, role, hostname, site_id, the LAN port and address, the circuits (transports), the VLANs. Give this or Site record."
+        },
+        {
+          "title": "Site record",
+          "name": "record",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "A record of the module SD-WAN Sites, whole. Give this or Site. The record's management address and serial number are used when the operation names none."
+        },
+        {
+          "title": "Other sites of the customer",
+          "name": "other_sites",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Optional. A list of the customer's other sites, so that a site ID or a subnet used twice is refused. A hub needs it: it renders an entry per spoke."
+        },
+        {
+          "title": "Stages",
+          "name": "stages",
+          "type": "text",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Leave empty: the stages follow from the site's role and its modules."
+        },
+        {
+          "title": "Customer values",
+          "name": "tenant",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Leave empty to use the customer values in the configuration."
+        }
+      ],
+      "output_schema": {
+        "ok": "",
+        "refused": "",
+        "schema_version": "",
+        "lab_commit": "",
+        "writes_interfaces": "",
+        "site": {
+          "key": "",
+          "role": "",
+          "hostname": "",
+          "site_id": "",
+          "loopback": "",
+          "lan_port": "",
+          "lan_cidr": "",
+          "circuits": [
+            {
+              "name": "",
+              "index": "",
+              "port": "",
+              "mode": ""
+            }
+          ],
+          "vlans": [
+            {
+              "name": "",
+              "id": "",
+              "cidr": ""
+            }
+          ],
+          "hubs": [],
+          "stages": ""
+        },
+        "verdict": "",
+        "log_line": "",
+        "derived_text": ""
+      }
+    },
+    {
+      "operation": "render_site",
+      "title": "Render Site",
+      "annotation": "dhoward_sdwan_render_site",
+      "description": "Validates the site as Validate Site does, then renders its FortiOS configuration with the SD-WAN lab's own templates. Contacts no device. The tunnel key is never in the result: the text shows <PSK> in its place, and the SHA-256 is that of the text as returned. A refused input is an answer, not a failed step: check `ok`.",
+      "category": "investigation",
+      "visible": true,
+      "enabled": true,
+      "parameters": [
+        {
+          "title": "Site",
+          "name": "site",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "The values of the site in the lab's site format: schema_version, key, role, hostname, site_id, the LAN port and address, the circuits (transports), the VLANs. Give this or Site record."
+        },
+        {
+          "title": "Site record",
+          "name": "record",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "A record of the module SD-WAN Sites, whole. Give this or Site. The record's management address and serial number are used when the operation names none."
+        },
+        {
+          "title": "Other sites of the customer",
+          "name": "other_sites",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Optional. A list of the customer's other sites, so that a site ID or a subnet used twice is refused. A hub needs it: it renders an entry per spoke."
+        },
+        {
+          "title": "Stages",
+          "name": "stages",
+          "type": "text",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Leave empty: the stages follow from the site's role and its modules."
+        },
+        {
+          "title": "Customer values",
+          "name": "tenant",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Leave empty to use the customer values in the configuration."
+        }
+      ],
+      "output_schema": {
+        "ok": "",
+        "refused": "",
+        "schema_version": "",
+        "lab_commit": "",
+        "writes_interfaces": "",
+        "site": {
+          "key": "",
+          "role": "",
+          "hostname": "",
+          "site_id": "",
+          "loopback": "",
+          "lan_port": "",
+          "lan_cidr": "",
+          "circuits": [
+            {
+              "name": "",
+              "index": "",
+              "port": "",
+              "mode": ""
+            }
+          ],
+          "vlans": [
+            {
+              "name": "",
+              "id": "",
+              "cidr": ""
+            }
+          ],
+          "hubs": [],
+          "stages": ""
+        },
+        "config": "",
+        "sha256": "",
+        "lines": "",
+        "commands": "",
+        "secrets_shown_as": [],
+        "verdict": "",
+        "log_line": "",
+        "derived_text": ""
+      }
+    },
+    {
+      "operation": "check_device",
+      "title": "Check Device",
+      "annotation": "dhoward_sdwan_check_device",
+      "description": "Validates the site, then logs in once and reads: is this the device the site values describe (version, licence, serial when given, the addressing of the port the box is logged in through), and is it in its starting state with no tunnel and no BGP? Changes nothing. Check `ok`; the reason of a refusal is in `refused`. Never run it in a loop or with a retry: each call is a login.",
+      "category": "investigation",
+      "visible": true,
+      "enabled": true,
+      "parameters": [
+        {
+          "title": "Site",
+          "name": "site",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "The values of the site in the lab's site format: schema_version, key, role, hostname, site_id, the LAN port and address, the circuits (transports), the VLANs. Give this or Site record."
+        },
+        {
+          "title": "Site record",
+          "name": "record",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "A record of the module SD-WAN Sites, whole. Give this or Site. The record's management address and serial number are used when the operation names none."
+        },
+        {
+          "title": "FortiGate address",
+          "name": "host",
+          "type": "text",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "The address this box reaches the FortiGate's SSH port on. Leave empty to use the address in the configuration."
+        },
+        {
+          "title": "Serial number",
+          "name": "serial",
+          "type": "text",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Optional. When given, the device must have this serial number."
+        },
+        {
+          "title": "Other sites of the customer",
+          "name": "other_sites",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Optional. A list of the customer's other sites, so that a site ID or a subnet used twice is refused."
+        },
+        {
+          "title": "Customer values",
+          "name": "tenant",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Leave empty to use the customer values in the configuration."
+        }
+      ],
+      "output_schema": {
+        "ok": "",
+        "refused": "",
+        "schema_version": "",
+        "lab_commit": "",
+        "writes_interfaces": "",
+        "site": {
+          "key": "",
+          "role": "",
+          "hostname": "",
+          "site_id": "",
+          "loopback": "",
+          "lan_port": "",
+          "lan_cidr": "",
+          "circuits": [
+            {
+              "name": "",
+              "index": "",
+              "port": "",
+              "mode": ""
+            }
+          ],
+          "vlans": [
+            {
+              "name": "",
+              "id": "",
+              "cidr": ""
+            }
+          ],
+          "hubs": [],
+          "stages": ""
+        },
+        "logged_in": "",
+        "login_attempts": "",
+        "checks": [
+          {
+            "check": "",
+            "ok": "",
+            "detail": ""
+          }
+        ],
+        "device": {
+          "version": "",
+          "serial": "",
+          "hostname": ""
+        },
+        "verdict": "",
+        "log_line": "",
+        "checks_text": "",
+        "device_text": ""
+      }
+    },
+    {
+      "operation": "config_hash",
+      "title": "Configuration Hash",
+      "annotation": "dhoward_sdwan_config_hash",
+      "description": "Logs in once and returns a SHA-256 of the running configuration, made comparable (encrypted values blanked), and the numbers of the revisions on the device. Read-only. Equal hashes before a push and after a restore prove the restore.",
+      "category": "investigation",
+      "visible": true,
+      "enabled": true,
+      "parameters": [
+        {
+          "title": "FortiGate address",
+          "name": "host",
+          "type": "text",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "The address this box reaches the FortiGate's SSH port on. Leave empty to use the address in the configuration."
+        }
+      ],
+      "output_schema": {
+        "ok": "",
+        "sha256": "",
+        "lines": "",
+        "revisions": [],
+        "login_attempts": "",
+        "verdict": "",
+        "log_line": ""
+      }
+    },
+    {
+      "operation": "snapshot",
+      "title": "Snapshot",
+      "annotation": "dhoward_sdwan_snapshot",
+      "description": "Logs in once and saves the running configuration as a revision on the device's own disk. Returns the revision number, which Restore takes. It changes no setting.",
+      "category": "containment",
+      "visible": true,
+      "enabled": true,
+      "parameters": [
+        {
+          "title": "FortiGate address",
+          "name": "host",
+          "type": "text",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "The address this box reaches the FortiGate's SSH port on. Leave empty to use the address in the configuration."
+        },
+        {
+          "title": "Comment",
+          "name": "comment",
+          "type": "text",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Letters, digits, dot, hyphen, underscore; at most 60. Left empty, one is made from the time."
+        }
+      ],
+      "output_schema": {
+        "ok": "",
+        "revision": "",
+        "comment": "",
+        "sha256": "",
+        "lines": "",
+        "login_attempts": "",
+        "verdict": "",
+        "log_line": ""
+      }
+    },
+    {
+      "operation": "restore",
+      "title": "Restore",
+      "annotation": "dhoward_sdwan_restore",
+      "description": "Logs in once and loads a revision. THE DEVICE REBOOTS and is unreachable for about a minute; wait, then use SSH Reach before any login. This is the undo of Push.",
+      "category": "remediation",
+      "visible": true,
+      "enabled": true,
+      "parameters": [
+        {
+          "title": "FortiGate address",
+          "name": "host",
+          "type": "text",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "The address this box reaches the FortiGate's SSH port on. Leave empty to use the address in the configuration."
+        },
+        {
+          "title": "Revision",
+          "name": "revision",
+          "type": "integer",
+          "visible": true,
+          "editable": true,
+          "required": true,
+          "description": "The number a Snapshot or a Push returned."
+        }
+      ],
+      "output_schema": {
+        "ok": "",
+        "revision": "",
+        "device_said": "",
+        "reboots": "",
+        "login_attempts": "",
+        "verdict": "",
+        "log_line": ""
+      }
+    },
+    {
+      "operation": "push",
+      "title": "Push",
+      "annotation": "dhoward_sdwan_push",
+      "description": "THIS PROVISIONS THE SITE. Validates the site, logs in once, runs the checks of Check Device again and stops there if one fails (so a second call cannot push twice), takes a snapshot, renders with the tunnel key and sends the configuration line by line, stopping at the first line FortiOS refuses. Lines before a refused line stay applied: restore the returned `snapshot_revision`. Check `ok`. Never call it with a retry.",
+      "category": "remediation",
+      "visible": true,
+      "enabled": true,
+      "parameters": [
+        {
+          "title": "Site",
+          "name": "site",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "The values of the site in the lab's site format: schema_version, key, role, hostname, site_id, the LAN port and address, the circuits (transports), the VLANs. Give this or Site record."
+        },
+        {
+          "title": "Site record",
+          "name": "record",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "A record of the module SD-WAN Sites, whole. Give this or Site. The record's management address and serial number are used when the operation names none."
+        },
+        {
+          "title": "FortiGate address",
+          "name": "host",
+          "type": "text",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "The address this box reaches the FortiGate's SSH port on. Leave empty to use the address in the configuration."
+        },
+        {
+          "title": "Serial number",
+          "name": "serial",
+          "type": "text",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Optional. When given, the device must have this serial number."
+        },
+        {
+          "title": "Other sites of the customer",
+          "name": "other_sites",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Optional. A list of the customer's other sites, so that a site ID or a subnet used twice is refused."
+        },
+        {
+          "title": "Customer values",
+          "name": "tenant",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Leave empty to use the customer values in the configuration."
+        },
+        {
+          "title": "Test: break command number",
+          "name": "break_at",
+          "type": "integer",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "TEST ONLY. Replaces that command with one FortiOS refuses, to prove the rollback. Leave empty."
+        }
+      ],
+      "output_schema": {
+        "ok": "",
+        "refused": "",
+        "schema_version": "",
+        "lab_commit": "",
+        "writes_interfaces": "",
+        "site": {
+          "key": "",
+          "role": "",
+          "hostname": "",
+          "site_id": "",
+          "loopback": "",
+          "lan_port": "",
+          "lan_cidr": "",
+          "circuits": [
+            {
+              "name": "",
+              "index": "",
+              "port": "",
+              "mode": ""
+            }
+          ],
+          "vlans": [
+            {
+              "name": "",
+              "id": "",
+              "cidr": ""
+            }
+          ],
+          "hubs": [],
+          "stages": ""
+        },
+        "logged_in": "",
+        "login_attempts": "",
+        "pushed": "",
+        "checks": [
+          {
+            "check": "",
+            "ok": "",
+            "detail": ""
+          }
+        ],
+        "device": {
+          "version": "",
+          "serial": "",
+          "hostname": ""
+        },
+        "config_sha256": "",
+        "commands": "",
+        "snapshot_revision": "",
+        "sha256_before": "",
+        "lines_before": "",
+        "session_error": "",
+        "push": {
+          "sent": "",
+          "of": "",
+          "error_line": "",
+          "error_command": "",
+          "error_text": "",
+          "seconds": ""
+        },
+        "verdict": "",
+        "log_line": "",
+        "checks_text": "",
+        "device_text": "",
+        "push_text": "",
+        "changed": ""
+      }
+    },
+    {
+      "operation": "verify",
+      "title": "Verify",
+      "annotation": "dhoward_sdwan_verify",
+      "description": "Logs in once and reads the device back: every rendered setting is on it, every tunnel is up, BGP is established with every hub, every overlay is inside the SLA, and (when the configuration names ping targets) pings from the LAN and each VLAN answer. Read-only. `proven` is true only when all of it holds; right after a push the overlay needs up to a few minutes, so wait and call it again. Never with a retry: each call is a login.",
+      "category": "investigation",
+      "visible": true,
+      "enabled": true,
+      "parameters": [
+        {
+          "title": "Site",
+          "name": "site",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "The values of the site in the lab's site format: schema_version, key, role, hostname, site_id, the LAN port and address, the circuits (transports), the VLANs. Give this or Site record."
+        },
+        {
+          "title": "Site record",
+          "name": "record",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "A record of the module SD-WAN Sites, whole. Give this or Site. The record's management address and serial number are used when the operation names none."
+        },
+        {
+          "title": "FortiGate address",
+          "name": "host",
+          "type": "text",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "The address this box reaches the FortiGate's SSH port on. Leave empty to use the address in the configuration."
+        },
+        {
+          "title": "Serial number",
+          "name": "serial",
+          "type": "text",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Optional. When given, the device must have this serial number."
+        },
+        {
+          "title": "Other sites of the customer",
+          "name": "other_sites",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Optional. A list of the customer's other sites, so that a site ID or a subnet used twice is refused."
+        },
+        {
+          "title": "Customer values",
+          "name": "tenant",
+          "type": "json",
+          "visible": true,
+          "editable": true,
+          "required": false,
+          "description": "Leave empty to use the customer values in the configuration."
+        }
+      ],
+      "output_schema": {
+        "ok": "",
+        "refused": "",
+        "schema_version": "",
+        "lab_commit": "",
+        "writes_interfaces": "",
+        "site": {
+          "key": "",
+          "role": "",
+          "hostname": "",
+          "site_id": "",
+          "loopback": "",
+          "lan_port": "",
+          "lan_cidr": "",
+          "circuits": [
+            {
+              "name": "",
+              "index": "",
+              "port": "",
+              "mode": ""
+            }
+          ],
+          "vlans": [
+            {
+              "name": "",
+              "id": "",
+              "cidr": ""
+            }
+          ],
+          "hubs": [],
+          "stages": ""
+        },
+        "logged_in": "",
+        "login_attempts": "",
+        "proven": "",
+        "config_sha256": "",
+        "overlay_settled": "",
+        "settings_complete": "",
+        "verified_utc": "",
+        "settings": {
+          "checked": "",
+          "on_device": "",
+          "hidden_defaults": "",
+          "not_on_device": []
+        },
+        "tunnels": {
+          "expected": [],
+          "up": []
+        },
+        "bgp": {
+          "expected": [],
+          "established": []
+        },
+        "sla": {
+          "expected": [],
+          "inside": []
+        },
+        "pings": {},
+        "verdict": "",
+        "log_line": "",
+        "evidence_text": ""
+      }
+    }
+  ]
+}

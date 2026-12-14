@@ -1,0 +1,42 @@
+# Secrets and credentials: never commit
+*_credentials.yaml
+credentials.yaml
+secrets/
+*.local.yaml
+*.local.json
+.env
+.env.*
+*.lic
+*.token
+
+# Your own FortiSOAR: its registry entry names its address. Keep it on your machine,
+# or commit it in a private fork. box/README.md says what goes in it.
+box/*.md
+!box/README.md
+box/raw/
+
+# Site files can hold a public address. Keep them outside the repository.
+sites/
+*.site.yaml
+
+# What a build writes for your box: the ids of the objects it created there.
+**/built-*.json
+
+# Terraform state and variables
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

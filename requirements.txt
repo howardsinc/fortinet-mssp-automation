@@ -1,0 +1,8 @@
+# For the machine that runs the scripts. The connector's own needs are met on the FortiSOAR box.
+requests>=2.31
+PyYAML>=6.0
+urllib3>=2.0
+# Only for the offline test suite, which loads the connector on your machine: it renders the
+# templates and imports the SSH session code. No test opens an SSH connection.
+Jinja2>=3.1
+paramiko>=3.4

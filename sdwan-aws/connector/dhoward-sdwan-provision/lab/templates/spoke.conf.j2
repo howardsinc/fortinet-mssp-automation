@@ -1,0 +1,647 @@
+{#- ===================================================================================
+    SPOKE — dynamic BGP on loopback, one overlay per transport per hub. FortiOS 7.6.8.
+    Rendered from terraform `inventory` (render.py). Day-0 (ports, 3 default routes with
+    priority 10/20/30, LAN-out NAT policy 1, admin) is already on the box.
+
+    Stages (render.py --stages, --hubs):
+      A  Branch-Lo, phase1/2 per hub×transport, IKE egress anchors, OVERLAY zone, policies
+      B  BGP: one iBGP neighbor per hub, loopback-to-loopback, LAN advertised
+      (C = render A+B again with --hubs hub-2: only hub-2 objects are new, rest is idempotent)
+      D  SD-WAN steering: UNDERLAY zone, health checks (one per plane, all members),
+         service rules. Default routes are NOT touched, so it is safe to push over the WAN.
+      E  embed this spoke's per-overlay SLA priority in the HUB_HC probes (hubs steer on it)
+      F  ADVPN 2.0: zone advpn-select + advpn-health-check, dynamic BGP neighbor group for
+         other spokes (shortcut-triggered, loopback to loopback)
+      G  RECOMMENDED: BGP to the hubs follows the SD-WAN SLA (`use-sdwan`) + one rule per hub that
+         keeps packets for that hub's BGP loopback on that hub's overlays. Its own stage because
+         enabling it resets each hub session once; read the stage comment first.
+      K  re-key: network-id + PSK on every phase1 (PSK rotation / overlay renumbering)
+      R  read-only login for demos: admin profile `demo_readonly` + account (password from
+         secrets.local.yaml, key readonly_password)
+      I  OPTIONAL, rendered first: interface addressing. Each WAN port by DHCP or static, the LAN
+         port static, one default route per WAN. Without it the ports are addressed at day-0.
+         The WAN ports are written last to first: the first circuit is the one the run is logged
+         in through, and it must be the last to change (see the stage comment).
+
+    A circuit is DHCP or static (`t.mode`). Its gateway is used in three places and each has a
+    DHCP form: the default route (stage I: the lease installs it, at the same distance and
+    priority a static circuit's route gets), the IKE egress anchors (stage A: `dynamic-gateway`),
+    the SD-WAN member (stage D: no `gateway` line, FortiOS takes the lease's).
+    FortiOS gotcha (seen on 7.6.8, 2026-11-25): once a DHCP port is an SD-WAN member, the default
+    route of its lease takes the MEMBER's priority (default 1), not the interface's. The member of
+    a DHCP circuit therefore carries the priority too, or that circuit becomes the preferred
+    default route for the device's own traffic.
+
+    FortiOS gotcha (probed on 7.6.8): `exchange-ip-addr4` is only accepted AFTER
+    `auto-discovery-receiver enable` (or -sender / exchange-interface-ip) in the same edit;
+    `add-route` on a static phase1 is likewise only accepted AFTER `auto-discovery-receiver enable`.
+    Naming: tunnel H<hub_id>_<transport>; SD-WAN member id = IPsec network-id = hub_id*10 +
+    transport index (11/12/13 hub-1, 21/22/23 hub-2); underlay members 1/2/3 = transport index.
+    The network-id is unique across hubs on purpose: two tunnels between the same pair of
+    addresses need different ids, and a shortcut built through hub-1 and one built through
+    hub-2 between the same two spokes are exactly that.
+    Pattern sources: FortiOS 7.6.4 admin guide "Dynamic BGP on loopback dual hub example",
+    Agentic-SDWAN-Workflow ATOMIC_SPOKE_TEMPLATE (7.6.5, tested), BOR dual-WAN cross-mesh
+    (per-circuit hub-public anchors, tested live).
+    =================================================================================== -#}
+# ==== {{ spoke.hostname }} ({{ spoke.key }}) :: stages {{ stages|join('') }} :: hubs {{ hubs|map(attribute='key')|join(',') }} ====
+{% if 'I' in stages %}
+# ---------------------------------------------------------------------------
+# Stage I — interface addressing: each WAN by DHCP or static, the LAN static, a default route per WAN
+# ---------------------------------------------------------------------------
+# One edit per port, so a port changes mode and gets its route settings in the same step. Every
+# default route sits at distance 10 with priority = transport index * 10, static or DHCP alike:
+# a lease's own default (distance 5) would otherwise be the only default route of the device.
+# The DNS servers of a lease are not taken over: the device keeps the ones it is configured with.
+# The circuits are written LAST TO FIRST. The run is logged in through the first circuit, so that
+# port is written last: while the others change, its default route is never worse than theirs.
+# Seen on 7.6.8 (2026-11-25) with the other order, on a device whose two WAN ports were on DHCP with
+# FortiOS defaults: the first port went to distance 10 while the second still held a default route
+# at distance 5, the first port's route went inactive, and the session through it was lost.
+config system interface
+{% for t in transports|reverse %}
+    edit "{{ t.port }}"
+{% if t.mode == 'dhcp' %}
+        set mode dhcp
+        set distance 10
+        set priority {{ t.index * 10 }}
+        set dns-server-override disable
+{% else %}
+        set mode static
+        set ip {{ t.ip }} {{ t.mask }}
+{% endif %}
+    next
+{% endfor %}
+    edit "{{ spoke.lan.port }}"
+        set mode static
+        set ip {{ spoke.lan.ip }} {{ spoke.lan.mask }}
+    next
+end
+{% if transports|selectattr('mode', 'equalto', 'static')|list %}
+config router static
+{% for t in transports if t.mode == 'static' %}
+    edit {{ t.index }}
+        set gateway {{ t.gw }}
+        set device "{{ t.port }}"
+        set distance 10
+        set priority {{ t.index * 10 }}
+    next
+{% endfor %}
+end
+{% endif %}
+{% endif %}
+{% if 'A' in stages %}
+# ---------------------------------------------------------------------------
+# Stage A — loopback, overlays to {{ hubs|map(attribute='key')|join(' + ') }}, OVERLAY zone, policies
+# ---------------------------------------------------------------------------
+config system settings
+    set location-id {{ spoke.loopback }}
+end
+config system interface
+    edit "Branch-Lo"
+        set vdom "root"
+        set type loopback
+        set ip {{ spoke.loopback }} 255.255.255.255
+        set allowaccess ping
+        set alias "BGP RID + HC source"
+    next
+end
+config vpn ipsec phase1-interface
+{% for h in hubs %}
+{% for t in transports %}
+    edit "H{{ h.hub_id }}_{{ t.name }}"
+        set interface "{{ t.port }}"
+        set ike-version 2
+        set peertype any
+        set net-device enable
+        set proposal {{ proposal }}
+        set localid "{{ spoke.hostname }}"
+        set dpd on-idle
+        set dhgrp {{ dhgrp }}
+        set auto-discovery-receiver enable
+        set add-route disable
+        set exchange-ip-addr4 {{ spoke.loopback }}
+        set network-overlay enable
+        set network-id {{ h.hub_id * 10 + t.index }}
+        set remote-gw {{ h.public_ip }}
+        set psksecret {{ psk }}
+        set dpd-retrycount 3
+        set dpd-retryinterval 5
+    next
+{% endfor %}
+{% endfor %}
+end
+config vpn ipsec phase2-interface
+{% for h in hubs %}
+{% for t in transports %}
+    edit "H{{ h.hub_id }}_{{ t.name }}"
+        set phase1name "H{{ h.hub_id }}_{{ t.name }}"
+        set proposal {{ proposal }}
+        set dhgrp {{ dhgrp }}
+        set auto-negotiate enable
+    next
+{% endfor %}
+{% endfor %}
+end
+config router static
+{% for h in hubs %}
+{% for t in transports %}
+    edit {{ 100 + h.hub_id * 10 + t.index }}
+        set dst {{ h.public_ip }} 255.255.255.255
+{% if t.mode == 'dhcp' %}
+        set device "{{ t.port }}"
+        set dynamic-gateway enable
+{% else %}
+        set gateway {{ t.gw }}
+        set device "{{ t.port }}"
+{% endif %}
+        set distance 10
+        set comment "{{ h.key }} public IP via {{ t.name }} (IKE egress anchor, ECMP across transports)"
+    next
+{% endfor %}
+{% endfor %}
+end
+{% if spoke.vlans %}
+config system interface
+{% for v in spoke.vlans %}
+    edit "{{ v.name }}"
+        set vdom "root"
+        set ip {{ v.ip }} {{ v.mask }}
+        set allowaccess ping
+        set role lan
+        set interface "{{ spoke.lan.port }}"
+        set vlanid {{ v.id }}
+    next
+{% endfor %}
+end
+{% endif %}
+config firewall address
+    edit "LOOPBACK_SUMMARY"
+        set subnet {{ loopback_summary.net }} {{ loopback_summary.mask }}
+        set comment "every spoke and hub loopback"
+    next
+    edit "{{ spoke.hostname }}-LAN"
+        set subnet {{ spoke.lan.net }} {{ spoke.lan.mask }}
+    next
+{% for v in spoke.vlans %}
+    edit "{{ spoke.hostname }}-{{ v.name }}"
+        set subnet {{ v.net }} {{ v.mask }}
+    next
+{% endfor %}
+end
+config firewall addrgrp
+    edit "SITE_LANS"
+        set member {{ site_lan_addresses }}
+        set comment "every subnet of this site: the LAN and its VLANs"
+    next
+end
+# The LAN side is a zone, so a VLAN joins it and no policy changes. FortiOS refuses
+# to put a port into a zone while a policy names that port, and the day-0 policy 1
+# (LAN-out) names the LAN port. It is parked here: disabled and on no interface.
+# Stage D gives it the LAN zone and the UNDERLAY zone and enables it again, so
+# after stage A alone the LAN has no Internet policy. The block also creates the
+# policy when a device has none, so the stage can be pushed again.
+config firewall policy
+    edit 1
+        set name "LAN-out"
+        set status disable
+        set srcintf "any"
+        set dstintf "any"
+        set action accept
+        set srcaddr "all"
+        set dstaddr "all"
+        set schedule "always"
+        set service "ALL"
+    next
+end
+config system zone
+    edit "LAN"
+        set intrazone allow
+        set interface {{ lan_zone_interfaces }}
+    next
+end
+config system sdwan
+    set status enable
+    config zone
+        edit "OVERLAY"
+        next
+    end
+    config members
+{% for h in hubs %}
+{% for t in transports %}
+        edit {{ h.hub_id * 10 + t.index }}
+            set interface "H{{ h.hub_id }}_{{ t.name }}"
+            set zone "OVERLAY"
+            set source {{ spoke.loopback }}
+        next
+{% endfor %}
+{% endfor %}
+    end
+end
+config firewall policy
+    edit 10
+        set name "LAN to OVERLAY"
+        set srcintf "LAN"
+        set dstintf "OVERLAY"
+        set action accept
+        set srcaddr "SITE_LANS"
+        set dstaddr "all"
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+    edit 11
+        set name "OVERLAY to LAN"
+        set srcintf "OVERLAY"
+        set dstintf "LAN"
+        set action accept
+        set srcaddr "all"
+        set dstaddr "SITE_LANS"
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+    edit 12
+        set name "Branch-Lo to OVERLAY (HC+BGP)"
+        set srcintf "Branch-Lo"
+        set dstintf "OVERLAY"
+        set action accept
+        set srcaddr "all"
+        set dstaddr "all"
+        set schedule "always"
+        set service "PING" "BGP"
+    next
+    edit 13
+        set name "OVERLAY to Branch-Lo"
+        set srcintf "OVERLAY"
+        set dstintf "Branch-Lo"
+        set action accept
+        set srcaddr "all"
+        set dstaddr "all"
+        set schedule "always"
+        set service "PING" "BGP"
+    next
+end
+{% endif %}
+{% if 'B' in stages %}
+# ---------------------------------------------------------------------------
+# Stage B — BGP: one iBGP session per hub, loopback to loopback
+# ---------------------------------------------------------------------------
+config router bgp
+    set as {{ as_number }}
+    set router-id {{ spoke.loopback }}
+    set keepalive-timer 15
+    set holdtime-timer 45
+    set ibgp-multipath enable
+    set recursive-next-hop enable
+    set graceful-restart enable
+    config neighbor
+{% for h in hubs %}
+        edit "{{ h.bgp_lo }}"
+            set advertisement-interval 1
+            set capability-graceful-restart enable
+            set soft-reconfiguration enable
+            set interface "Branch-Lo"
+            set remote-as {{ as_number }}
+            set connect-timer 1
+            set update-source "Branch-Lo"
+            set description "{{ h.key }} BGP-Lo"
+        next
+{% endfor %}
+    end
+    config network
+        edit 1
+            set prefix {{ spoke.lan.net }} {{ spoke.lan.mask }}
+        next
+{% for v in spoke.vlans %}
+        edit {{ 1 + loop.index }}
+            set prefix {{ v.net }} {{ v.mask }}
+        next
+{% endfor %}
+    end
+end
+{% endif %}
+{% if 'D' in stages %}
+# ---------------------------------------------------------------------------
+# Stage D - SD-WAN steering for LAN traffic.
+#   private (RFC1918)  -> OVERLAY members, SLA on HUB_HC, WAN1 > WAN2 > 5G per hub
+#   everything else    -> UNDERLAY members (local breakout, NAT), SLA on INET_HC
+# The day-0 default routes and the hub-public anchors stay exactly as they are
+# (static routes may point at an SD-WAN member), so management never loses its
+# path. Policy 1 (LAN-out) was parked on no interface by stage A, because FortiOS
+# refuses to make an interface a zone or SD-WAN member while a policy names it.
+# Here it gets the LAN zone and the UNDERLAY zone and is enabled again.
+#
+# snat-route-change: without it an established NAT session stays pinned to the
+# transport it started on even after the SD-WAN rule has moved to another one
+# (measured in this lab: a running ping to the Internet stayed dead for the
+# whole WAN1 outage). Enabled, the session is re-routed and re-NATed.
+#
+# Health-check timers: 500 ms probes, failtime {{ spoke_hc_failtime }}, recoverytime {{ spoke_hc_recoverytime }} (the values the BOR spoke
+# blueprints run). A member is dead after {{ spoke_hc_failtime }} probes missed in a row. Measured: a blackhole
+# or a link-down costs about 2 s (about 3 s with 5 / 5).
+# ---------------------------------------------------------------------------
+config system global
+    set snat-route-change enable
+end
+config system sdwan
+    config zone
+        edit "UNDERLAY"
+        next
+    end
+end
+config firewall policy
+    edit 1
+        set srcintf "LAN"
+        set dstintf "UNDERLAY"
+        set nat enable
+        set status enable
+    next
+end
+config system sdwan
+    config members
+{% for t in transports %}
+        edit {{ t.index }}
+            set interface "{{ t.port }}"
+            set zone "UNDERLAY"
+{% if t.mode == 'dhcp' %}
+            set priority {{ t.index * 10 }}
+{% else %}
+            set gateway {{ t.gw }}
+{% endif %}
+        next
+{% endfor %}
+    end
+end
+config firewall address
+    edit "RFC1918_10"
+        set subnet 10.0.0.0 255.0.0.0
+    next
+    edit "RFC1918_172"
+        set subnet 172.16.0.0 255.240.0.0
+    next
+    edit "RFC1918_192"
+        set subnet 192.168.0.0 255.255.0.0
+    next
+end
+config firewall addrgrp
+    edit "RFC1918"
+        set member "RFC1918_10" "RFC1918_172" "RFC1918_192"
+    next
+end
+config system sdwan
+    config health-check
+        edit "HUB_HC"
+            set server "{{ hub_hc_loopback }}"
+            set interval 500
+            set failtime {{ spoke_hc_failtime }}
+            set recoverytime {{ spoke_hc_recoverytime }}
+            set update-static-route disable
+            set members {{ overlay_members_by_hub }}
+            config sla
+                edit 1
+                    set link-cost-factor latency jitter packet-loss
+                    set latency-threshold 250
+                    set jitter-threshold 50
+                    set packetloss-threshold 5
+                next
+            end
+        next
+        edit "INET_HC"
+            set server "8.8.8.8" "1.1.1.1"
+            set interval 500
+            set failtime {{ spoke_hc_failtime }}
+            set recoverytime {{ spoke_hc_recoverytime }}
+            set update-static-route disable
+            set members {{ underlay_members }}
+            config sla
+                edit 1
+                    set link-cost-factor latency jitter packet-loss
+                    set latency-threshold 250
+                    set jitter-threshold 50
+                    set packetloss-threshold 5
+                next
+            end
+        next
+    end
+    config service
+        edit 1
+            set name "PRIVATE-via-OVERLAY"
+            set mode sla
+            set dst "RFC1918"
+            set tie-break cfg-order
+            set priority-members {{ overlay_members_by_transport }}
+            config sla
+                edit "HUB_HC"
+                    set id 1
+                next
+            end
+        next
+        edit 2
+            set name "INTERNET-via-UNDERLAY"
+            set mode sla
+            set dst "all"
+            set tie-break cfg-order
+            set priority-members {{ underlay_members }}
+            config sla
+                edit "INET_HC"
+                    set id 1
+                next
+            end
+        next
+    end
+end
+{% endif %}
+{% if 'E' in stages %}
+# ---------------------------------------------------------------------------
+# Stage E - tell the hubs which overlay to use toward this spoke (7.6 embedded
+# SLA priorities). Each overlay member carries the route priority the hub should
+# use while the member is in SLA and while it is out of SLA; HUB_HC embeds the
+# member's current value in its probes. Values: in SLA = 10/20/30 for
+# WAN1/WAN2/5G, out of SLA = 110/120/130, so any in-SLA overlay beats any
+# out-of-SLA one and the transport order is kept inside each group.
+# ---------------------------------------------------------------------------
+config system sdwan
+    config members
+{% for h in hubs %}
+{% for t in transports %}
+        edit {{ h.hub_id * 10 + t.index }}
+            set priority-in-sla {{ t.prio_in }}
+            set priority-out-sla {{ t.prio_out }}
+        next
+{% endfor %}
+{% endfor %}
+    end
+    config health-check
+        edit "HUB_HC"
+            set embed-measured-health enable
+            set sla-id-redistribute 1
+        next
+    end
+end
+{% endif %}
+{% if 'F' in stages %}
+# ---------------------------------------------------------------------------
+# Stage F - ADVPN 2.0 spoke-to-spoke shortcuts with dynamic BGP (no route
+# reflection on the hubs).
+#   1. Zone: advpn-select turns ADVPN 2.0 on for the overlays; advpn-health-check
+#      names the health check whose per-overlay results this spoke shares with
+#      the other spoke, so the two can pick the best underlay pair.
+#   2. BGP: a neighbor group for other spokes, matched by the spoke loopback
+#      range. When a shortcut comes up, IKE installs the other spoke's loopback
+#      /32 over it (exchange-ip-addr4) and the two spokes peer loopback to
+#      loopback across the shortcut, exchanging their exact LAN prefixes.
+#      `passive disable` is the line that makes it work: a neighbor group is
+#      passive by default on 7.6, and two passive spokes never open the session.
+# Needs stage D (HUB_HC must exist before the zone can reference it).
+# ---------------------------------------------------------------------------
+config router bgp
+    config neighbor-group
+        edit "DYN_EDGE"
+            set advertisement-interval 1
+            set capability-graceful-restart enable
+            set next-hop-self enable
+            set passive disable
+            set soft-reconfiguration enable
+            set interface "Branch-Lo"
+            set remote-as {{ as_number }}
+            set update-source "Branch-Lo"
+        next
+    end
+    config neighbor-range
+        edit 1
+            set prefix {{ spoke_loopback_range.net }} {{ spoke_loopback_range.mask }}
+            set neighbor-group "DYN_EDGE"
+        next
+    end
+end
+config system sdwan
+    config zone
+        edit "OVERLAY"
+            set advpn-select enable
+            set advpn-health-check "HUB_HC"
+        next
+    end
+end
+{% endif %}
+{% if 'G' in stages %}
+# ---------------------------------------------------------------------------
+# Stage G (RECOMMENDED) - BGP to the hubs follows the SD-WAN SLA.
+# Without this stage the spoke's BGP packets follow the routing table: equal
+# routes to the hub loopback over every overlay to that hub, so the session
+# rides whichever one the kernel picked and stays on it while that overlay is
+# degraded (measured: 63 s brownout, session up, all packets on the bad path)
+# or dead (measured: 23 to 28 s on a blackholed overlay, until DPD removes the
+# tunnel; the hold time is 45 s). With this stage both hub sessions were on a
+# healthy overlay 6 s after a blackhole of their carrier.
+# `use-sdwan enable` (7.6.7+, per neighbor, not available on a neighbor group)
+# makes them follow the SD-WAN rules instead.
+# THE TRAP: rule 1 (RFC1918) must not be the rule that matches. Each hub
+# advertises the loopback summary, so every overlay has a route covering the
+# OTHER hub's loopback and rule 1 sends hub-2's BGP out a hub-1 tunnel, where
+# it is dropped (measured: the hub-2 session went down and stayed down).
+# Hence one rule per hub, above rule 1, with that hub's overlays only.
+# Enabling `use-sdwan` resets the session once.
+# ---------------------------------------------------------------------------
+config firewall address
+{% for h in hubs %}
+    edit "HUB{{ h.hub_id }}_BGP_LO"
+        set subnet {{ h.bgp_lo }} 255.255.255.255
+    next
+{% endfor %}
+end
+config system sdwan
+    config service
+{% for h in hubs %}
+        edit {{ 2 + h.hub_id }}
+            set name "BGP-to-{{ h.key }}"
+            set mode sla
+            set dst "HUB{{ h.hub_id }}_BGP_LO"
+            set tie-break cfg-order
+            set priority-members{% for t in transports %} {{ h.hub_id * 10 + t.index }}{% endfor %}
+
+            config sla
+                edit "HUB_HC"
+                    set id 1
+                next
+            end
+        next
+{% endfor %}
+{% for h in hubs %}
+        move {{ 2 + h.hub_id }} before 1
+{% endfor %}
+    end
+end
+config router bgp
+    config neighbor
+{% for h in hubs %}
+        edit "{{ h.bgp_lo }}"
+            set use-sdwan enable
+        next
+{% endfor %}
+    end
+end
+{% endif %}
+{% if 'K' in stages %}
+# ---------------------------------------------------------------------------
+# Stage K - re-key: set the overlay network-id and the PSK on every phase1.
+# Use it to rotate the PSK or to renumber the overlays. Every overlay on this
+# device drops until the other end has the same values, so push K to all
+# devices in one window (management does not ride the overlays).
+# ---------------------------------------------------------------------------
+config vpn ipsec phase1-interface
+{% for h in hubs %}
+{% for t in transports %}
+    edit "H{{ h.hub_id }}_{{ t.name }}"
+        set network-id {{ h.hub_id * 10 + t.index }}
+        set psksecret {{ psk }}
+    next
+{% endfor %}
+{% endfor %}
+end
+{% endif %}
+{% if 'R' in stages %}
+# ---------------------------------------------------------------------------
+# Stage R - read-only login for demos (internal and partner viewers).
+# Profile: read on everything except administrator accounts and firmware
+# updates. CLI: get, show and diagnose (`diagnose sys` needs mnt read). No config, no execute.
+# The password line comes first, so an aborted push never leaves the account
+# without one. Not part of the Terraform bootstrap: push R again after a rebuild.
+# ---------------------------------------------------------------------------
+config system accprofile
+    edit "demo_readonly"
+        set comments "Read-only: view everything, change nothing"
+        set secfabgrp read
+        set ftviewgrp read
+        set authgrp read
+        set sysgrp custom
+        set netgrp read
+        set loggrp read
+        set fwgrp read
+        set vpngrp read
+        set utmgrp read
+        set wanoptgrp read
+        set wifi read
+        set cli-diagnose enable
+        set cli-get enable
+        set cli-show enable
+        set cli-exec disable
+        set cli-config disable
+        set system-execute-ssh disable
+        set system-execute-telnet disable
+        config sysgrp-permission
+            set admin none
+            set upd none
+            set cfg read
+            set mnt read
+        end
+    next
+end
+config system admin
+    edit "{{ readonly_user }}"
+        set password {{ readonly_password }}
+        set accprofile "demo_readonly"
+        set comments "Shared read-only login for demos"
+    next
+end
+{% endif %}

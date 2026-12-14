@@ -1,0 +1,35 @@
+{
+ "as_number": 65000,
+ "hub_hc_loopback": "172.20.255.254",
+ "hubs": [
+  {
+   "bgp_lo": "172.20.255.1",
+   "hub_id": 1,
+   "key": "hub-1",
+   "public_ip": "203.0.113.1"
+  },
+  {
+   "bgp_lo": "172.20.255.2",
+   "hub_id": 2,
+   "key": "hub-2",
+   "public_ip": "203.0.113.2"
+  }
+ ],
+ "loopback_summary": "172.20.0.0/16",
+ "schema_version": "2.0.0",
+ "spoke_loopback_range": "172.20.0.0/19",
+ "transports": [
+  {
+   "index": 1,
+   "name": "WAN1"
+  },
+  {
+   "index": 2,
+   "name": "WAN2"
+  },
+  {
+   "index": 3,
+   "name": "5G"
+  }
+ ]
+}

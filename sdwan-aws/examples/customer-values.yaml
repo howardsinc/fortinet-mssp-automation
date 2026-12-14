@@ -1,0 +1,28 @@
+# The values every site of one customer shares. Paste this text, with your own values, into the
+# field "Customer values" of the connector configuration named `sdwan-lab` (README, Install step 2).
+# It holds no secret: the tunnel key and the login have fields of their own on that form.
+#
+# The addresses below are documentation addresses. `tests/lab-golden/tenant.json` holds the same
+# values as JSON, which the field also accepts; only its `schema_version` is older (2.0.0), and
+# both render the same configuration. Every key that is left out takes the default of the
+# schema in `connector/dhoward-sdwan-provision/lab/schema/variables.yaml`.
+schema_version: "2.1.0"         # the schema these values were written for; the major must match
+
+as_number: 65000                # one AS for the whole region (iBGP)
+loopback_summary: 172.20.0.0/16      # covers every loopback of the region; the hubs advertise it
+spoke_loopback_range: 172.20.0.0/19  # a spoke's loopback is host number <site_id> of this range,
+                                     # and it is the dynamic BGP neighbour range on the hubs
+hub_hc_loopback: 172.20.255.254      # the same address on every hub; the spokes probe it
+
+# The two hubs, as they already run. `public_ip` is the address the spokes dial: behind cloud NAT
+# that is the public address, not the WAN port's own.
+hubs:
+  - {key: hub-1, hub_id: 1, bgp_lo: 172.20.255.1, public_ip: 203.0.113.1}
+  - {key: hub-2, hub_id: 2, bgp_lo: 172.20.255.2, public_ip: 203.0.113.2}
+
+# Every kind of circuit a site may have, in order of preference. A site file names its circuits
+# by these names. The form of this release holds exactly these three.
+transports:
+  - {name: WAN1, index: 1}
+  - {name: WAN2, index: 2}
+  - {name: 5G,   index: 3}

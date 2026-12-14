@@ -1,0 +1,592 @@
+# =============================================================================
+# SD-WAN: dynamic BGP on loopback, dual hub, ADVPN 2.0 (FortiOS 7.6.8)
+# VARIABLE SCHEMA
+# =============================================================================
+# The single owner of every variable the templates use. Three things read it:
+#   1) the render   (sdwan_schema.py validates the inputs, render.py renders)
+#   2) the gate     (check_golden.py: schema + templates must reproduce golden/)
+#   3) every form   (a FortiSOAR module, a FortiManager meta-field list): they
+#                   are generated from this file and never carry their own copy
+#
+# Change order, always: this file first, then the template, then prove it with
+# `python check_golden.py`. A value hard-coded in a template is a second source
+# of truth.
+#
+# SCOPES (the method of the BOR generator, FortiSASE-SDK METHOD.md):
+#   tenant   entered once per SD-WAN region or customer
+#   site     entered per device
+#   secret   never stored here, never defaulted; injected at render time
+#   derived  computed from other values, never asked (code: sdwan_schema.py)
+#   const    fixed baseline; lives as literal text in the templates
+#
+# VERSIONING (meta.version, semantic):
+#   major  an existing input renders differently, or a variable is renamed or
+#          removed. The golden files change; input files need a look
+#   minor  a new module or a new optional variable, off or defaulted so that
+#          every golden file stays byte-identical
+#   patch  labels, help text, comments
+# An input file states the schema version it was written for (schema_version).
+# The major must match; a newer minor in the schema is accepted.
+#
+# HISTORY:
+#   1.0.0  the lab as it ran on 2026-11-24: a pure extraction, no rendered byte changed
+#   2.0.0  the hubs advertise COVERING ROUTES instead of one summary of the spoke LANs:
+#          spoke_lan_summaries takes up to 8 entries and defaults to the three private
+#          ranges, so a LAN or VLAN at a site can be any private subnet. The hub render
+#          changes (stage F): the unused address object is gone, one anchor route and
+#          one BGP network per entry.
+#          The spoke's LAN side is a ZONE (`LAN`) and an address group (`SITE_LANS`):
+#          policies name those, never the port. The spoke render changes (stages A, D).
+#          New optional list per spoke: `vlans`, 802.1Q VLANs on the LAN port. A VLAN
+#          joins the zone and the group and is advertised like the LAN
+#   2.1.0  a spoke's circuit is DHCP or STATIC (`mode` in the site's circuit list). A circuit
+#          with no address and no gateway is DHCP; one with a gateway is static, as before,
+#          so every input written for 2.0.0 renders the same bytes.
+#          New optional module `interfaces` (stage I, off by default): the run writes the
+#          addressing of the WAN ports and of the LAN port, and one default route per WAN.
+#          Without it the device must already be addressed (day-0), as in 2.0.0.
+#          Stage I writes the WAN ports last to first (the login port, the first circuit's,
+#          last): corrected before 2.1.0 reached `main`, after a run on a device with two
+#          DHCP WAN ports lost its session with the other order
+# =============================================================================
+
+meta:
+  name: sdwan-bgp-loopback
+  version: 2.1.0
+  fortios: "7.6.8"
+  roles: [hub, spoke]
+  templates:
+    hub: hub.conf.j2
+    spoke: spoke.conf.j2
+
+# -----------------------------------------------------------------------------
+# MODULES: what the lettered build stages became. A module is one block of
+# configuration with its own variables, its own section in a template, and its
+# own golden coverage. `stage` is the letter the templates still test for.
+# required: always part of the role.  default: on or off when a site says nothing.
+# A site switches an optional module with   modules: {<key>: true|false}
+# New feature = new module here + a block in the template + a golden target.
+# -----------------------------------------------------------------------------
+modules:
+  - key: overlay
+    stage: A
+    roles: [hub, spoke]
+    required: true
+    label: Loopbacks, IPsec overlays, zones, policies
+    since: 1.0.0
+  - key: bgp
+    stage: B
+    roles: [hub, spoke]
+    required: true
+    label: BGP on loopback (dynamic neighbors on the hubs)
+    since: 1.0.0
+  - key: steering
+    stage: D
+    roles: [spoke]
+    required: true
+    label: Spoke SD-WAN steering (health checks, rules)
+    since: 1.0.0
+  - key: sla_embedded_priority
+    stage: E
+    roles: [hub, spoke]
+    default: true
+    label: Symmetric steering (the spoke embeds its SLA priority, the hub follows it)
+    since: 1.0.0
+  - key: advpn
+    stage: F
+    roles: [hub, spoke]
+    default: true
+    label: ADVPN 2.0 spoke-to-spoke shortcuts
+    since: 1.0.0
+  - key: bgp_follows_sla
+    stage: G
+    roles: [spoke]
+    default: true
+    label: BGP to the hubs follows the SD-WAN SLA
+    since: 1.0.0
+  - key: hub_spoke_checks
+    stage: H
+    roles: [hub]
+    default: false
+    fleet: true            # rendered from the list of spokes: push again when a spoke is added
+    label: A health check and a rule per spoke on the hub
+    since: 1.0.0
+  - key: readonly_login
+    stage: R
+    roles: [hub, spoke]
+    default: false
+    secrets: [readonly_password]
+    label: Read-only login for demos
+    since: 1.0.0
+  - key: ems_connector
+    stage: Y
+    roles: [hub]
+    default: false
+    label: FortiClient EMS Cloud connector (needs an approval in EMS)
+    since: 1.0.0
+  - key: ztna_gateway
+    stage: Z
+    roles: [hub]
+    default: false
+    secrets: [ztna_password]
+    label: ZTNA application gateway (push once per hub)
+    since: 1.0.0
+  - key: ztna_destinations
+    stage: X
+    roles: [hub]
+    default: false
+    fleet: true
+    label: ZTNA destinations (what the gateway publishes)
+    since: 1.0.0
+  # Rendered first in the spoke template, before stage A. With it the site values are the one
+  # source of the addressing; without it the device must already be addressed (day-0) and the run
+  # only checks it. The run never re-addresses the port it is logged in through: that port must
+  # already be what the site values say (provision.py refuses otherwise). The run is logged in
+  # through the site's FIRST circuit, and the template writes the WAN ports last to first, so the
+  # login port changes last and never sits behind a better default route of another port.
+  - key: interfaces
+    stage: I
+    roles: [spoke]
+    default: false
+    label: Interface addressing (each WAN by DHCP or static, the LAN static, a default route per WAN)
+    since: 2.1.0
+
+# Day-2 actions: a stage letter that is never part of a site's normal render.
+actions:
+  - key: rekey
+    stage: K
+    roles: [hub, spoke]
+    label: Re-key (network id and tunnel key on every phase 1)
+    since: 1.0.0
+
+# -----------------------------------------------------------------------------
+# LISTS OF OBJECTS. Order matters and is part of the design.
+# -----------------------------------------------------------------------------
+lists:
+  transports:
+    scope: tenant
+    label: Transport catalog of the region
+    help: >-
+      Every kind of circuit a spoke may have, in preference order. `index` drives the IPsec
+      network id and the SD-WAN member number (hub_id * 10 + index) and the route priority a hub
+      uses toward a spoke over that transport (index * 10; plus 100 while out of SLA).
+    min_items: 1
+    max_items: 9
+    item:
+      name:  {type: string, required: true, pattern: "^[A-Za-z0-9]{1,8}$", help: "Used in tunnel names: H1_<name>, EDGE_<name>"}
+      index: {type: int, required: true, min: 1, max: 9}
+    unique: [name, index]
+  hubs:
+    scope: tenant
+    label: Hubs of the region
+    help: >-
+      Every hub a spoke connects to. A hub's own site file names one entry by `key`.
+    min_items: 1
+    max_items: 9
+    item:
+      key:       {type: string, required: true, pattern: "^[a-z0-9][a-z0-9-]{0,30}$"}
+      hub_id:    {type: int, required: true, min: 1, max: 9}
+      bgp_lo:    {type: ipv4, required: true, help: "The hub's BGP loopback: router id and peering address"}
+      public_ip: {type: ipv4, required: true, help: "The address spokes dial. Behind cloud NAT this is the public address, not the WAN port's own"}
+    unique: [key, hub_id, bgp_lo]
+  site_transports:
+    scope: site
+    roles: [spoke]
+    key: transports
+    label: This spoke's circuits
+    help: >-
+      One entry per circuit, in port order. `name` must be in the tenant's transport catalog.
+      A circuit is DHCP or static. DHCP is the default: name and port are all it needs, the
+      address and the gateway come from the DHCP server. A static circuit states its gateway,
+      and its `ip` and `mask` when the `interfaces` module writes the port (without that module
+      they are day-0 values the run only compares). `mode` may be left out: a circuit with a
+      gateway or an address is static, one with neither is DHCP. On a form the choice is shown
+      with DHCP preselected.
+    min_items: 1
+    max_items: 9
+    item:
+      name:    {type: string, required: true}
+      port:    {type: interface, required: true}
+      mode:    {type: enum, values: [dhcp, static], required: false}
+      gateway: {type: ipv4, required: false}
+      ip:      {type: ipv4, required: false}
+      mask:    {type: netmask, required: false}
+    unique: [name, port]
+  site_vlans:
+    scope: site
+    roles: [spoke]
+    key: vlans
+    label: VLANs on the LAN port
+    help: >-
+      802.1Q VLANs on the spoke's LAN port, each with its own subnet. `ip` is the FortiGate's
+      address in the VLAN. The interface is named VLAN_<id>. It joins the LAN zone and the
+      site's address group, and its subnet is advertised like the LAN, so no policy changes
+      when a VLAN is added. Any private subnet works; it must not overlap another subnet of
+      this or any other site.
+    min_items: 0
+    max_items: 32
+    item:
+      id:   {type: int, required: true, min: 1, max: 4094}
+      ip:   {type: ipv4, required: true}
+      mask: {type: netmask, required: true}
+    unique: [id]
+
+# -----------------------------------------------------------------------------
+# VARIABLES. One entry each. `key` is the name in input files; the templates see
+# the same value under the name in `template` when that differs.
+# -----------------------------------------------------------------------------
+variables:
+
+  # ---- tenant: addressing and routing -----------------------------------------
+  - key: as_number
+    scope: tenant
+    type: int
+    min: 1
+    max: 4294967295
+    default: 65000
+    group: Routing
+    label: BGP AS number
+    help: One AS for the whole region (iBGP).
+  - key: loopback_summary
+    scope: tenant
+    type: cidr
+    default: 172.20.0.0/16
+    group: Addressing
+    label: Loopback summary
+    help: Covers every loopback of the region. The hubs advertise it.
+  - key: spoke_loopback_range
+    scope: tenant
+    type: cidr
+    default: 172.20.0.0/19
+    group: Addressing
+    label: Spoke loopback range
+    help: >-
+      A spoke's loopback is host number site_id of this range. It is also the dynamic BGP
+      neighbor range on the hubs, so a new spoke needs no hub change.
+  - key: spoke_lan_summaries
+    scope: tenant
+    type: cidr_list
+    default: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+    min_items: 1
+    max_items: 8
+    group: Addressing
+    label: Covering routes the hubs advertise
+    help: >-
+      The hubs do not pass one spoke's routes to another spoke. They advertise these routes
+      instead, so traffic for another site has a route toward a hub before an ADVPN shortcut
+      exists. The default is the three private ranges: a LAN or VLAN at a site can then be any
+      private subnet and nothing has to be planned. Each hub also advertises its own LAN
+      exactly, and the more specific route wins. A site LAN outside every entry (a public
+      subnet) is unreachable from the other spokes: add an entry that covers it.
+  - key: hub_hc_loopback
+    scope: tenant
+    type: ipv4
+    default: 172.20.255.254
+    group: Addressing
+    label: Hub health-check loopback
+    help: The same address on every hub. Spokes probe it; it is never the BGP loopback.
+
+  # ---- tenant: crypto and timers (advanced; the defaults are the tested values) ---
+  - key: proposal
+    scope: tenant
+    type: string
+    default: aes256-sha256
+    advanced: true
+    group: Crypto
+    label: IPsec proposal
+  - key: dhgrp
+    scope: tenant
+    type: string
+    default: "20 21"
+    advanced: true
+    group: Crypto
+    label: Diffie-Hellman groups
+  - key: hub_dpd_retryinterval
+    scope: tenant
+    type: int
+    min: 1
+    max: 3600
+    default: 5
+    advanced: true
+    group: Timers
+    label: Hub DPD retry interval (s)
+    help: Housekeeping only. A dead child tunnel is removed after about 20 s.
+  - key: hub_dpd_retrycount
+    scope: tenant
+    type: int
+    min: 1
+    max: 10
+    default: 3
+    advanced: true
+    group: Timers
+    label: Hub DPD retry count
+  - key: spoke_hc_failtime
+    scope: tenant
+    type: int
+    min: 1
+    max: 3600
+    default: 2
+    advanced: true
+    module: steering
+    group: Timers
+    label: Spoke health check, probes missed before a member is dead
+    help: >-
+      500 ms probes. 2 and 3 are the values the BOR spoke blueprints run. Measured here: a
+      blackhole costs about 2 s (about 3 s with 5 and 5).
+  - key: spoke_hc_recoverytime
+    scope: tenant
+    type: int
+    min: 1
+    max: 3600
+    default: 3
+    advanced: true
+    module: steering
+    group: Timers
+    label: Spoke health check, probes answered before a member is alive again
+  - key: remote_probe_timeout
+    scope: tenant
+    type: int
+    min: 20
+    max: 200000
+    default: 1000
+    advanced: true
+    module: sla_embedded_priority
+    group: Timers
+    label: Hub remote probe timeout (ms)
+    help: >-
+      A hub declares an overlay dead after about failtime x this value without a probe from the
+      spoke. Measured hub-to-spoke loss on 7.6.8: 1000 ms x 1 = 1.1 to 1.9 s, 2000 ms x 1 = 2.9 s,
+      1000 ms x 3 = 3.8 s. 1000 ms is two spoke probes missing in a row.
+  - key: hub_hc_failtime
+    scope: tenant
+    type: int
+    min: 1
+    max: 3600
+    default: 1
+    advanced: true
+    module: sla_embedded_priority
+    group: Timers
+    label: Hub remote health check failtime
+  - key: hub_hc_recoverytime
+    scope: tenant
+    type: int
+    min: 1
+    max: 3600
+    default: 1
+    advanced: true
+    module: sla_embedded_priority
+    group: Timers
+    label: Hub remote health check recoverytime
+  - key: hub_priority_out_sla
+    scope: tenant
+    type: int
+    min: 1
+    max: 65535
+    default: 200
+    advanced: true
+    module: sla_embedded_priority
+    group: Timers
+    label: Route priority a hub puts on a dead overlay
+    help: >-
+      Must be worse (higher) than every out-of-SLA priority a spoke embeds (100 + index * 10).
+      Left unset, a dead overlay gets route priority 1 and becomes the hub's best route.
+
+  # ---- tenant: optional modules -------------------------------------------------
+  - key: admin_sport
+    scope: tenant
+    type: int
+    min: 1
+    max: 65535
+    default: 10443
+    module: ztna_destinations
+    group: ZTNA
+    label: Admin HTTPS port of the FortiGates
+    help: The GUI port a ZTNA destination publishes for each spoke FortiGate.
+  - key: readonly_user
+    scope: tenant
+    type: string
+    default: readonly
+    module: readonly_login
+    group: Demo
+    label: Read-only login name
+  - key: ems_connector_name
+    scope: tenant
+    type: string
+    default: ems-cloud
+    module: ems_connector
+    group: ZTNA
+    label: EMS connector name
+  - key: ztna_user
+    scope: tenant
+    type: string
+    default: ztna-demo
+    module: ztna_gateway
+    group: ZTNA
+    label: ZTNA local user
+  - key: ztna_port
+    scope: tenant
+    type: int
+    min: 1
+    max: 65535
+    default: 9443
+    module: ztna_gateway
+    group: ZTNA
+    label: ZTNA gateway port
+    help: 9443 as in the FortiOS guide. 443 is the IKE-over-TCP port on these devices.
+  - key: ztna_site_port
+    scope: tenant
+    type: int
+    min: 1
+    max: 65535
+    default: 443
+    module: ztna_destinations
+    group: ZTNA
+    label: Port of the web server published behind each site
+  - key: ztna_pool_host
+    scope: tenant
+    type: int
+    min: 1
+    max: 254
+    default: 250
+    module: ztna_destinations
+    group: ZTNA
+    label: ZTNA source address, host number inside the hub LAN
+    help: >-
+      The proxy's source toward the overlay. It lies inside the hub's own LAN prefix, which only
+      that hub advertises, so the spokes route the replies back to the right hub.
+
+  # ---- site: identity ---------------------------------------------------------------
+  - key: key
+    scope: site
+    type: string
+    required: true
+    pattern: "^[a-z0-9][a-z0-9-]{0,30}$"
+    group: Identity
+    label: Site key
+    help: The short name of the device in files and object names, for example spoke-2. A hub's key names its entry in the tenant's hub list.
+  - key: role
+    scope: site
+    type: enum
+    values: [hub, spoke]
+    required: true
+    group: Identity
+    label: Role
+  - key: hostname
+    scope: site
+    type: string
+    required: true
+    pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,34}$"
+    group: Identity
+    label: Hostname
+  - key: site_id
+    scope: site
+    type: int
+    min: 1
+    required: true
+    roles: [spoke]
+    group: Identity
+    label: Site ID
+    help: Unique per spoke. Drives the loopback (host number site_id of the spoke loopback range).
+
+  # ---- site: LAN ----------------------------------------------------------------------
+  - key: lan_port
+    scope: site
+    type: interface
+    required: true
+    group: LAN
+    label: LAN port
+  - key: lan_ip
+    scope: site
+    type: ipv4
+    required: true
+    group: LAN
+    label: LAN address of the FortiGate
+  - key: lan_mask
+    scope: site
+    type: netmask
+    required: true
+    group: LAN
+    label: LAN mask
+
+  # ---- site: hub WAN -----------------------------------------------------------------
+  - key: wan_port
+    scope: site
+    type: interface
+    required: true
+    roles: [hub]
+    group: WAN
+    label: WAN port
+  - key: wan_ip
+    scope: site
+    type: ipv4
+    required: true
+    roles: [hub]
+    group: WAN
+    label: WAN address (the port's own; behind cloud NAT the private one)
+  - key: wan_mask
+    scope: site
+    type: netmask
+    required: false
+    roles: [hub]
+    group: WAN
+    label: WAN mask
+  - key: wan_gateway
+    scope: site
+    type: ipv4
+    required: false
+    roles: [hub]
+    group: WAN
+    label: WAN gateway
+
+  # ---- site: optional modules ------------------------------------------------------
+  - key: site_server_ip
+    scope: site
+    type: ipv4
+    required: false
+    module: ztna_destinations
+    group: ZTNA
+    label: Web server on the site LAN
+    help: Published by the ZTNA destinations module when present.
+
+  # ---- secrets: injected at render time, never in this file, never in git ------------
+  - key: psk
+    scope: secret
+    type: secret
+    required: true
+    label: Tunnel key (one seed for every overlay; a lab simplification)
+  - key: readonly_password
+    scope: secret
+    type: secret
+    module: readonly_login
+    label: Password of the read-only login
+  - key: ztna_password
+    scope: secret
+    type: secret
+    module: ztna_gateway
+    label: Password of the ZTNA local user
+
+# -----------------------------------------------------------------------------
+# DERIVED: computed, never asked. The code is sdwan_schema.py and render.py;
+# the formulas are written here so a form or a FortiManager template can use them.
+# -----------------------------------------------------------------------------
+derived:
+  - {key: stages,            formula: "the stage letters of every required module of the role plus every optional module that is on"}
+  - {key: spoke.loopback,    formula: "host number site_id of spoke_loopback_range"}
+  - {key: "*.lan.net, *.lan.cidr", formula: "lan_ip and lan_mask"}
+  - {key: "spoke.vlans[].name, .net, .cidr", formula: "VLAN_<id>; split of ip and mask"}
+  - {key: "loopback_summary.net/.mask, spoke_loopback_range.net/.mask, spoke_lan_summaries[].net/.mask", formula: "split of each CIDR"}
+  - {key: hub.hc_lo,         formula: "hub_hc_loopback (the same on every hub)"}
+  - {key: transport.index,   formula: "index of the catalog entry with the same name"}
+  - {key: transport.prio_in, formula: "index * 10"}
+  - {key: transport.prio_out, formula: "100 + index * 10"}
+  - {key: overlay member number and IPsec network id, formula: "hub_id * 10 + index"}
+  - {key: underlay member number, formula: "index"}
+  - {key: tunnel names,      formula: "spoke: H<hub_id>_<transport>; hub: EDGE_<transport>"}
+  - {key: ztna destinations, formula: "per hub: its own site_server_ip (id 1); per spoke: the LAN address (id site_id*10+1) and site_server_ip (id site_id*10+2)"}
+  - {key: ztna.pool_ip,      formula: "host number ztna_pool_host of the hub LAN"}
+
+# Guards that fail loudly (sdwan_schema.py): unknown keys, missing values, wrong types,
+# a hub key that is not in the hub list, a transport name that is not in the catalog,
+# a port used twice, a LAN port that is also a WAN port, a duplicate site_id, a site_id
+# outside the loopback range, a spoke LAN outside every summary, a hub priority that is
+# not worse than every spoke priority, a module the role does not have.

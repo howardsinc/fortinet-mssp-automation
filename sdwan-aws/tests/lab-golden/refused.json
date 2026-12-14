@@ -1,0 +1,4205 @@
+[
+ {
+  "device": "spoke-1",
+  "name": "unknown key",
+  "sentence": "site spoke-2: unknown key 'lan_vlan' for role spoke",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "lan_vlan": 10,
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "missing value",
+  "sentence": "site spoke-2: lan_ip is required",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "bad address",
+  "sentence": "site hub-1.wan_ip: must be an IPv4 address (got '10.210.1.300')",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.300",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "duplicate site id",
+  "sentence": "sites: a site_id appears twice: [1]",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "lan outside covering routes",
+  "sentence": "site spoke-2: LAN 100.64.0.0/24 lies outside every covering route the hubs advertise ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16']: other spokes would have no route to it",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "100.64.0.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "site id too large",
+  "sentence": "site spoke-2: site_id 9000 does not fit spoke_loopback_range 172.20.0.0/19 (highest usable: 8190)",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 9000,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "unknown transport",
+  "sentence": "site spoke-2.transports: 'LTE' is not in the tenant's transport catalog ['5G', 'WAN1', 'WAN2']",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "LTE",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "lan port is wan port",
+  "sentence": "site spoke-2: lan_port port1 is also a WAN port",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port1",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "hub not in tenant",
+  "sentence": "site hub-9: a hub's key must name an entry of the tenant's hub list ['hub-1', 'hub-2']",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-9",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "module of other role",
+  "sentence": "site spoke-2.modules: 'hub_spoke_checks' is not an optional module of role spoke; optional: ['advpn', 'bgp_follows_sla', 'interfaces', 'readonly_login', 'sla_embedded_priority']",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "other schema major",
+  "sentence": "tenant: written for schema 9.0.0, this schema is 2.1.0: the major version differs",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "9.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "weak hub priority",
+  "sentence": "tenant: hub_priority_out_sla (120) must be higher than the worst priority a spoke embeds (130), or a dead overlay becomes a hub's best route",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hub_priority_out_sla": 120,
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "nine covering routes",
+  "sentence": "tenant.spoke_lan_summaries: takes at most 8 entries in schema version 2.1.0 (got ['10.0.0.0/16', '10.1.0.0/16', '10.2.0.0/16', '10.3.0.0/16', '10.4.0.0/16', '10.5.0.0/16', '10.6.0.0/16', '10.7.0.0/16', '10.8.0.0/16'])",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_lan_summaries": [
+    "10.0.0.0/16",
+    "10.1.0.0/16",
+    "10.2.0.0/16",
+    "10.3.0.0/16",
+    "10.4.0.0/16",
+    "10.5.0.0/16",
+    "10.6.0.0/16",
+    "10.7.0.0/16",
+    "10.8.0.0/16"
+   ],
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "covering route with host bits",
+  "sentence": "tenant.spoke_lan_summaries[0]: must be a network in CIDR form with no host bits set (got '10.0.0.1/8')",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_lan_summaries": [
+    "10.0.0.1/8"
+   ],
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "host bits in summary",
+  "sentence": "tenant.loopback_summary: must be a network in CIDR form with no host bits set (got '172.20.0.1/16')",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.1/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "vlan overlaps the lan",
+  "sentence": "site spoke-2: the subnets of LAN (10.210.30.0/24) and VLAN_5 (10.210.30.128/25) overlap",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 5,
+      "ip": "10.210.30.129",
+      "mask": "255.255.255.128"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "vlan id twice",
+  "sentence": "site spoke-2.vlans: id must be unique, got [5, 5]",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 5,
+      "ip": "10.5.0.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 5,
+      "ip": "10.6.0.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "vlan id out of range",
+  "sentence": "site spoke-2.vlans[0].id: must be at most 4094 (got 4095)",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 4095,
+      "ip": "10.5.0.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "vlan on a public subnet",
+  "sentence": "site spoke-2: VLAN_5 100.64.5.0/24 lies outside every covering route the hubs advertise ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16']: other spokes would have no route to it",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 5,
+      "ip": "100.64.5.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "vlan address is the network",
+  "sentence": "site spoke-2.vlans: 10.5.0.0 is the network or broadcast address of 10.5.0.0/24, not an address the FortiGate can have",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 5,
+      "ip": "10.5.0.0",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "vlan overlaps another site",
+  "sentence": "sites: LAN of spoke-1 (10.210.31.0/24) and VLAN_5 of spoke-2 (10.210.31.128/25) overlap",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 5,
+      "ip": "10.210.31.129",
+      "mask": "255.255.255.128"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "vlan on a hub",
+  "sentence": "site hub-1: unknown key 'vlans' for role hub",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "vlans": [
+     {
+      "id": 5,
+      "ip": "10.5.0.1",
+      "mask": "255.255.255.0"
+     }
+    ],
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "dhcp circuit with a gateway",
+  "sentence": "site spoke-2.transports: WAN2 is DHCP, so it takes no ip: the address and the gateway come from the DHCP server. Remove it, or make the circuit static",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "mode": "dhcp",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "static circuit without a gateway",
+  "sentence": "site spoke-2.transports: WAN2 is static, so it needs a gateway (a circuit with no address and no gateway is DHCP)",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "unknown circuit mode",
+  "sentence": "site spoke-2.transports[1].mode: must be one of ['dhcp', 'static'] (got 'pppoe')",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "mode": "pppoe",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "interfaces module without an address",
+  "sentence": "stage I (Interface addressing (each WAN by DHCP or static, the LAN static, a default route per WAN)) writes the address of WAN1 on port1: a static circuit needs ip and mask (or make it DHCP)",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "modules": {
+     "interfaces": true
+    },
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": null,
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "stages ABQ on spoke-1",
+  "sentence": "stage Q is not defined; known stages: ABDEFGHIKRXYZ",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": "ABQ",
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ },
+ {
+  "device": "spoke-1",
+  "name": "stages ABH on spoke-1",
+  "sentence": "stage H (A health check and a rule per spoke on the hub) exists for role hub only; spoke-1 is a spoke",
+  "sites": [
+   {
+    "hostname": "sdwan-hub-1",
+    "key": "hub-1",
+    "lan_ip": "10.210.11.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.11.100",
+    "wan_gateway": "10.210.1.1",
+    "wan_ip": "10.210.1.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-hub-2",
+    "key": "hub-2",
+    "lan_ip": "10.210.12.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port2",
+    "modules": {
+     "hub_spoke_checks": true
+    },
+    "role": "hub",
+    "schema_version": "2.0.0",
+    "site_server_ip": "10.210.12.100",
+    "wan_gateway": "10.210.2.1",
+    "wan_ip": "10.210.2.10",
+    "wan_mask": "255.255.255.0",
+    "wan_port": "port1"
+   },
+   {
+    "hostname": "sdwan-spoke-1",
+    "key": "spoke-1",
+    "lan_ip": "10.210.31.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port4",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 1,
+    "site_server_ip": "10.210.31.100",
+    "transports": [
+     {
+      "gateway": "10.210.21.1",
+      "ip": "10.210.21.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.22.1",
+      "ip": "10.210.22.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     },
+     {
+      "gateway": "10.210.23.1",
+      "ip": "10.210.23.10",
+      "mask": "255.255.255.0",
+      "name": "5G",
+      "port": "port3"
+     }
+    ]
+   },
+   {
+    "hostname": "sdwan-spoke-2",
+    "key": "spoke-2",
+    "lan_ip": "10.210.30.10",
+    "lan_mask": "255.255.255.0",
+    "lan_port": "port3",
+    "role": "spoke",
+    "schema_version": "2.0.0",
+    "site_id": 2,
+    "site_server_ip": "10.210.30.100",
+    "transports": [
+     {
+      "gateway": "10.210.24.1",
+      "ip": "10.210.24.10",
+      "mask": "255.255.255.0",
+      "name": "WAN1",
+      "port": "port1"
+     },
+     {
+      "gateway": "10.210.25.1",
+      "ip": "10.210.25.10",
+      "mask": "255.255.255.0",
+      "name": "WAN2",
+      "port": "port2"
+     }
+    ],
+    "vlans": [
+     {
+      "id": 11,
+      "ip": "192.168.11.1",
+      "mask": "255.255.255.0"
+     },
+     {
+      "id": 20,
+      "ip": "172.16.20.1",
+      "mask": "255.255.255.0"
+     }
+    ]
+   }
+  ],
+  "stages": "ABH",
+  "tenant": {
+   "as_number": 65000,
+   "hub_hc_loopback": "172.20.255.254",
+   "hubs": [
+    {
+     "bgp_lo": "172.20.255.1",
+     "hub_id": 1,
+     "key": "hub-1",
+     "public_ip": "203.0.113.1"
+    },
+    {
+     "bgp_lo": "172.20.255.2",
+     "hub_id": 2,
+     "key": "hub-2",
+     "public_ip": "203.0.113.2"
+    }
+   ],
+   "loopback_summary": "172.20.0.0/16",
+   "schema_version": "2.0.0",
+   "spoke_loopback_range": "172.20.0.0/19",
+   "transports": [
+    {
+     "index": 1,
+     "name": "WAN1"
+    },
+    {
+     "index": 2,
+     "name": "WAN2"
+    },
+    {
+     "index": 3,
+     "name": "5G"
+    }
+   ]
+  }
+ }
+]

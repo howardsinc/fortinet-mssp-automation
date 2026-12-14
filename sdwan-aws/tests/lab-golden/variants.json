@@ -1,0 +1,79 @@
+{
+ "spoke-2.dhcp-both-wans": {
+  "hostname": "sdwan-spoke-2",
+  "key": "spoke-2",
+  "lan_ip": "10.210.30.10",
+  "lan_mask": "255.255.255.0",
+  "lan_port": "port3",
+  "modules": {
+   "interfaces": true
+  },
+  "role": "spoke",
+  "schema_version": "2.1.0",
+  "site_id": 2,
+  "site_server_ip": "10.210.30.100",
+  "transports": [
+   {
+    "name": "WAN1",
+    "port": "port1"
+   },
+   {
+    "name": "WAN2",
+    "port": "port2"
+   }
+  ],
+  "vlans": [
+   {
+    "id": 11,
+    "ip": "192.168.11.1",
+    "mask": "255.255.255.0"
+   },
+   {
+    "id": 20,
+    "ip": "172.16.20.1",
+    "mask": "255.255.255.0"
+   }
+  ]
+ },
+ "spoke-2.dhcp-wan2": {
+  "hostname": "sdwan-spoke-2",
+  "key": "spoke-2",
+  "lan_ip": "10.210.30.10",
+  "lan_mask": "255.255.255.0",
+  "lan_port": "port3",
+  "modules": {
+   "interfaces": true
+  },
+  "role": "spoke",
+  "schema_version": "2.1.0",
+  "site_id": 2,
+  "site_server_ip": "10.210.30.100",
+  "transports": [
+   {
+    "gateway": "10.210.24.1",
+    "ip": "10.210.24.10",
+    "mask": "255.255.255.0",
+    "mode": "static",
+    "name": "WAN1",
+    "port": "port1"
+   },
+   {
+    "mode": "dhcp",
+    "name": "WAN2",
+    "port": "port2"
+   }
+  ],
+  "vlans": [
+   {
+    "id": 11,
+    "ip": "192.168.11.1",
+    "mask": "255.255.255.0"
+   },
+   {
+    "id": 20,
+    "ip": "172.16.20.1",
+    "mask": "255.255.255.0"
+   }
+  ]
+ }
+}

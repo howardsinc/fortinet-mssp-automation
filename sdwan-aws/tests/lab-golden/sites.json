@@ -1,0 +1,109 @@
+[
+ {
+  "hostname": "sdwan-hub-1",
+  "key": "hub-1",
+  "lan_ip": "10.210.11.10",
+  "lan_mask": "255.255.255.0",
+  "lan_port": "port2",
+  "modules": {
+   "hub_spoke_checks": true
+  },
+  "role": "hub",
+  "schema_version": "2.0.0",
+  "site_server_ip": "10.210.11.100",
+  "wan_gateway": "10.210.1.1",
+  "wan_ip": "10.210.1.10",
+  "wan_mask": "255.255.255.0",
+  "wan_port": "port1"
+ },
+ {
+  "hostname": "sdwan-hub-2",
+  "key": "hub-2",
+  "lan_ip": "10.210.12.10",
+  "lan_mask": "255.255.255.0",
+  "lan_port": "port2",
+  "modules": {
+   "hub_spoke_checks": true
+  },
+  "role": "hub",
+  "schema_version": "2.0.0",
+  "site_server_ip": "10.210.12.100",
+  "wan_gateway": "10.210.2.1",
+  "wan_ip": "10.210.2.10",
+  "wan_mask": "255.255.255.0",
+  "wan_port": "port1"
+ },
+ {
+  "hostname": "sdwan-spoke-1",
+  "key": "spoke-1",
+  "lan_ip": "10.210.31.10",
+  "lan_mask": "255.255.255.0",
+  "lan_port": "port4",
+  "role": "spoke",
+  "schema_version": "2.0.0",
+  "site_id": 1,
+  "site_server_ip": "10.210.31.100",
+  "transports": [
+   {
+    "gateway": "10.210.21.1",
+    "ip": "10.210.21.10",
+    "mask": "255.255.255.0",
+    "name": "WAN1",
+    "port": "port1"
+   },
+   {
+    "gateway": "10.210.22.1",
+    "ip": "10.210.22.10",
+    "mask": "255.255.255.0",
+    "name": "WAN2",
+    "port": "port2"
+   },
+   {
+    "gateway": "10.210.23.1",
+    "ip": "10.210.23.10",
+    "mask": "255.255.255.0",
+    "name": "5G",
+    "port": "port3"
+   }
+  ]
+ },
+ {
+  "hostname": "sdwan-spoke-2",
+  "key": "spoke-2",
+  "lan_ip": "10.210.30.10",
+  "lan_mask": "255.255.255.0",
+  "lan_port": "port3",
+  "role": "spoke",
+  "schema_version": "2.0.0",
+  "site_id": 2,
+  "site_server_ip": "10.210.30.100",
+  "transports": [
+   {
+    "gateway": "10.210.24.1",
+    "ip": "10.210.24.10",
+    "mask": "255.255.255.0",
+    "name": "WAN1",
+    "port": "port1"
+   },
+   {
+    "gateway": "10.210.25.1",
+    "ip": "10.210.25.10",
+    "mask": "255.255.255.0",
+    "name": "WAN2",
+    "port": "port2"
+   }
+  ],
+  "vlans": [
+   {
+    "id": 11,
+    "ip": "192.168.11.1",
+    "mask": "255.255.255.0"
+   },
+   {
+    "id": 20,
+    "ip": "172.16.20.1",
+    "mask": "255.255.255.0"
+   }
+  ]
+ }
+]

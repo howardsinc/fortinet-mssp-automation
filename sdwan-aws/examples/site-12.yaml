@@ -1,0 +1,22 @@
+# A new site for the lab's test gate, spoke-2, in its starting state with both WAN ports on DHCP.
+# These are the values the first agent run deployed on 2026-11-28 (Proven in 126 seconds).
+# The file states no management address: the box knows where spoke-2 is (--gate spoke-2).
+# Free to change: key, hostname, site_id and the VLANs. Not free on this gate: the LAN address,
+# which is the one its AWS port has.
+key: site-12
+hostname: sdwan-site-12
+site_id: 12
+
+lan_port: port3
+lan_ip: 10.210.30.10
+lan_mask: 255.255.255.0
+
+transports:
+  - name: WAN1
+    port: port1
+  - name: WAN2
+    port: port2
+
+vlans:
+  - {id: 12, ip: 192.168.112.1, mask: 255.255.255.0}
+  - {id: 13, ip: 172.16.113.1, mask: 255.255.255.0}
