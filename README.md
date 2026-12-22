@@ -26,13 +26,15 @@ what is not.
 1. Read [`FRAMEWORK.md`](FRAMEWORK.md). It is short: the rules, how to register your FortiSOAR, and
    how the owner opens a window for device writes.
 2. Install what the scripts need: `pip install -r requirements.txt`.
-3. Open the README of the solution you want and follow "Install it on your FortiSOAR".
-4. Give your agent the solution's skill file and ask for the job.
+3. Open the README of the solution you want and follow "Install it on your FortiSOAR", or give
+   your agent the solution's install skill and let it walk the steps with you.
+4. Give your agent the solution's skill file for the job itself and ask for it.
 
 Run the offline tests at any time. They need no FortiSOAR and no device:
 
 ```
 python sdwan-aws/scripts/connector_offline_test.py
+python sdwan-aws/scripts/install_check_offline_test.py
 ```
 
 ## Layout

@@ -45,6 +45,8 @@ number of VLANs on the LAN port.
 | Running from this repository's layout against a box | **Not proven.** The scripts are the author's working copy with new folder paths and reworded comments. From this layout only the offline suite, the playbook's dry run (36 steps, 35 routes) and the window check have run |
 | Installing the solution on a second FortiSOAR from this repository alone | **Not proven.** It was built once, on one box, by its author. The steps under "Install it" follow the code; nobody has run them on a second box |
 | Typing the customer's configuration into the GUI form | **Not proven.** On the author's box it was written through the API by a lab script |
+| The install check, `install_check.py` | On a box that has the whole solution: **proven** on 2026-12-16 on the author's box, from this layout (`RESULT: installed`). An empty box, the half-finished states, the stops, a busy box and a refused key: by its offline test only, 59 checks with stand-in answers |
+| An agent installs from the skill `sdwan-install` | **Not proven.** The skill is written from the code and from the one install the author did. Nobody has run it on a box that lacks the solution |
 | A static WAN, a single-circuit site, a 5G circuit, through the agent's tool | Not proven |
 | FortiSOAR versions other than 8.0.1, FortiOS versions other than 7.6.8 | Not tried |
 
@@ -70,6 +72,21 @@ the record names the check that failed.
 Do the three steps under "Register your box" in `FRAMEWORK.md` first. Then run each command from
 the root of the repository. **Every step below writes on your box.** None of them touches a
 FortiGate.
+
+**An agent can do this with you.** Give it the skill file `skills/sdwan-install/SKILL.md` and ask
+it to install the solution. It runs the steps below and stops at step 2, which is yours.
+
+**Where does my box stand?** This reads the box, writes nothing, and names the next step:
+
+```
+python scripts/run.py sdwan-aws/scripts/install_check.py
+```
+
+A read that fails ends it with exit code 1 and names no install step: it never takes a busy box or a refused
+key for an empty one. Run it before you start and after anything that was interrupted. Three steps are not safe to
+repeat blindly: step 1 installs over whatever is there, the `build` of step 4 publishes again,
+and the build of step 5 does not look for a playbook that is already on the box. Built twice,
+every new site record would start two runs on the same gate.
 
 1. **The connector.** Packs the folder `connector/dhoward-sdwan-provision` and installs it.
 
@@ -214,11 +231,14 @@ was started:
 
 | Path | What it is |
 |---|---|
-| `skills/sdwan-site-deploy/SKILL.md` | The agent's instructions |
+| `skills/sdwan-site-deploy/SKILL.md` | The agent's instructions for deploying a site |
+| `skills/sdwan-install/SKILL.md` | The agent's instructions for installing the solution on a box |
 | `scripts/site_deploy.py` | The agent's tool: `template`, `check`, `deploy`, `access`, `status`, `list`, `remove` |
 | `scripts/connector_test.py`, `build_site_module.py`, `build_provision_playbook.py` | Install the solution on a box |
+| `scripts/install_check.py` | Reads where the installation stands on the box and names the next step. Writes nothing |
 | `scripts/run_from_box.py` | Single device operations through the box. `restore` and `hash` work on any gate the box has a configuration for. The other steps read a local checkout of the reference design, which you do not have |
 | `scripts/connector_offline_test.py` | 127 checks with no box and no device: `python sdwan-aws/scripts/connector_offline_test.py` |
+| `scripts/install_check_offline_test.py` | 59 checks of the install check, with no box: `python sdwan-aws/scripts/install_check_offline_test.py` |
 | `connector/` | The connector, and `README.md` with its configurations and each operation |
 | `examples/site-12.yaml` | A site file as the lab deployed it. The LAN address is the lab's: change it for your gate |
 | `examples/customer-values.yaml` | The customer values, commented, with documentation addresses |

@@ -22,7 +22,7 @@ can give, and the tool stops by itself when one is missing:
 
 | Needed | Who gives it |
 |---|---|
-| A FortiSOAR with the `sdwan-aws` solution installed | The owner of the box. `sdwan-aws/README.md` has the install steps; they are not part of this skill |
+| A FortiSOAR with the `sdwan-aws` solution installed | The owner of the box. `sdwan-aws/README.md` has the install steps; they are not part of this skill. The skill `sdwan-install` walks an agent through them |
 | The operator's access to that box | The operator, with `python scripts/fsr.py --setup` in their own terminal. Never ask for a key and never print one |
 | The owner's window for the FortiGate | The owner, by hand, in one file on the operator's machine. An agent never edits it |
 
@@ -218,8 +218,8 @@ Bringing a gate into this state is not part of this skill. It goes back to the o
 
 ## What this skill does not do
 
-- **Install the solution on a FortiSOAR.** That is the owner's job, once, from
-  `sdwan-aws/README.md`.
+- **Install the solution on a FortiSOAR.** That is done once, on the owner's word, from
+  `sdwan-aws/README.md`. The skill `sdwan-aws/skills/sdwan-install/SKILL.md` is for that job.
 - **Create the FortiGate.** The virtual machine or the box, its licence, its public address and the
   rule that lets FortiSOAR reach it by SSH come first and are the owner's call.
 - **Start from a factory default.** A gate fresh from the factory does not have the administrator
