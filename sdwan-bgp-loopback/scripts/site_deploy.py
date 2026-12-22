@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Deploy a new SD-WAN site through FortiSOAR from a site file. The agent's way in; the form is the person's.
 
-    python scripts/run.py sdwan-aws/scripts/site_deploy.py template
-    python scripts/run.py sdwan-aws/scripts/site_deploy.py check  --site <file> [--gate <name>]
-    python scripts/run.py sdwan-aws/scripts/site_deploy.py deploy --site <file> --gate <name>
-    python scripts/run.py sdwan-aws/scripts/site_deploy.py access --key <site key>
-    python scripts/run.py sdwan-aws/scripts/site_deploy.py status --key <site key>
-    python scripts/run.py sdwan-aws/scripts/site_deploy.py list
-    python scripts/run.py sdwan-aws/scripts/site_deploy.py remove --key <site key>
+    python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py template
+    python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py check  --site <file> [--gate <name>]
+    python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py deploy --site <file> --gate <name>
+    python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py access --key <site key>
+    python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py status --key <site key>
+    python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py list
+    python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py remove --key <site key>
 
 template  prints a site file to fill in.
 check     creates the site's record with action `Render only` and waits for the playbook. NO DEVICE IS
@@ -207,7 +207,7 @@ def picklist_iris(name):
            if g.get("name") == name]
     if not got:
         sys.exit(f"the picklist {name!r} is not on the box: is the solution built there? "
-                 "(sdwan-aws/scripts/build_site_module.py plan)")
+                 "(sdwan-bgp-loopback/scripts/build_site_module.py plan)")
     return {p["itemValue"]: p["@id"] for p in got[0]["picklists"]}
 
 
@@ -460,7 +460,7 @@ def step_list(_a):
     if "_status" in got:
         code = got["_status"]
         sys.exit(f"the box did not list the site records (HTTP {code}). Is the solution built on this box, "
-                 f"and may this key read the module `{MODULE}`? (sdwan-aws/README.md, Install)")
+                 f"and may this key read the module `{MODULE}`? (sdwan-bgp-loopback/README.md, Install)")
     recs = got.get("hydra:member", [])
     if not recs:
         print("no site record")

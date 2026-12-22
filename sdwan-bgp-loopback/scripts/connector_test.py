@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Install the solution's connector on the box, check it, and send CLI lines through it.
 
-    python scripts/run.py sdwan-aws/scripts/connector_test.py install \
+    python scripts/run.py sdwan-bgp-loopback/scripts/connector_test.py install \
         --inventory <lab repo>/terraform/inventory.local.json --device spoke-2
-    python scripts/run.py sdwan-aws/scripts/connector_test.py status --device spoke-2
-    python scripts/run.py sdwan-aws/scripts/connector_test.py run --device spoke-2 --file lines.txt
-    python scripts/run.py sdwan-aws/scripts/connector_test.py lab
-    python scripts/run.py sdwan-aws/scripts/connector_test.py uninstall
+    python scripts/run.py sdwan-bgp-loopback/scripts/connector_test.py status --device spoke-2
+    python scripts/run.py sdwan-bgp-loopback/scripts/connector_test.py run --device spoke-2 --file lines.txt
+    python scripts/run.py sdwan-bgp-loopback/scripts/connector_test.py lab
+    python scripts/run.py sdwan-bgp-loopback/scripts/connector_test.py uninstall
 
 install    packs the connector folder and installs it. Over an older version this is an upgrade: the
            box keeps the configurations and their logins. If no configuration is named after the
@@ -106,7 +106,7 @@ def install(a):
     else:
         if not a.inventory:
             sys.exit(f"4 config    the connector is installed. It has no configuration named '{a.device}' yet: create it in "
-                     "the GUI (sdwan-aws/README.md, Install step 2), or give --inventory (a lab inventory file) "
+                     "the GUI (sdwan-bgp-loopback/README.md, Install step 2), or give --inventory (a lab inventory file) "
                      "so the address can be read")
         body = {"connector": c["id"], "connector_name": NAME, "connector_version": VER, "name": a.device,
                 "config_id": str(uuid.uuid4()), "default": True,

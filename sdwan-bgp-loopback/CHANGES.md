@@ -1,4 +1,4 @@
-# Changes: sdwan-aws on your box and your gates
+# Changes: sdwan-bgp-loopback on your box and your gates
 
 One row for every sitting that wrote on the FortiSOAR box or on a FortiGate, added at the bottom.
 A sitting that only read needs no row. Never write a public address, a serial number, a key or a

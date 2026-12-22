@@ -102,7 +102,7 @@ Each solution is one folder at the root, and stands on its own:
 | In the folder | What it is |
 |---|---|
 | `README.md` | What the solution does, what it needs, how to install and run it, what is proven and what is not |
-| `skills/<skill-id>/SKILL.md` | The instructions an agent follows. One file per job |
+| `skills/<skill-id>/` | The skill an agent follows, and the folder that is published to a skill marketplace. `SKILL.md` is the front door: what the solution does, which job to read, the rules. `references/` holds one file per job |
 | `scripts/` | The deterministic tools the agent calls, and the scripts that build the solution on a box |
 | `connector/` | The FortiSOAR connector, when the solution has one |
 | `tests/` | Tests that run with no box and no device |

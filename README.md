@@ -16,7 +16,7 @@ and reports what was read back. A person watches the same run as a record in the
 
 | Folder | What it does | State |
 |---|---|---|
-| [`sdwan-aws/`](sdwan-aws/README.md) | Deploys a new SD-WAN spoke (FortiOS 7.6.8, dynamic BGP on loopback, two hubs, ADVPN 2.0) onto existing hubs, from one site file | Spoke deployment proven on the author's lab in AWS. Installing on a second FortiSOAR is not proven yet |
+| [`sdwan-bgp-loopback/`](sdwan-bgp-loopback/README.md) | Deploys a new SD-WAN spoke (FortiOS 7.6.8, dynamic BGP on loopback, two hubs, ADVPN 2.0) onto existing hubs, from one site file. The gate is reached over SSH, so it can run in any cloud or be hardware | Spoke deployment proven on the author's lab in AWS. Installing on a second FortiSOAR is not proven yet |
 
 Each solution's README says exactly what is proven, with dates and what was read back, and lists
 what is not.
@@ -26,15 +26,16 @@ what is not.
 1. Read [`FRAMEWORK.md`](FRAMEWORK.md). It is short: the rules, how to register your FortiSOAR, and
    how the owner opens a window for device writes.
 2. Install what the scripts need: `pip install -r requirements.txt`.
-3. Open the README of the solution you want and follow "Install it on your FortiSOAR", or give
-   your agent the solution's install skill and let it walk the steps with you.
-4. Give your agent the solution's skill file for the job itself and ask for it.
+3. Give your agent the solution's skill: the folder `<solution>/skills/<skill-id>/`. Its `SKILL.md`
+   is the front door, and it sends the agent to the install job or to the job itself. Or open the
+   solution's README and follow "Install it on your FortiSOAR" by hand.
+4. Ask for the job.
 
 Run the offline tests at any time. They need no FortiSOAR and no device:
 
 ```
-python sdwan-aws/scripts/connector_offline_test.py
-python sdwan-aws/scripts/install_check_offline_test.py
+python sdwan-bgp-loopback/scripts/connector_offline_test.py
+python sdwan-bgp-loopback/scripts/install_check_offline_test.py
 ```
 
 ## Layout
@@ -44,7 +45,7 @@ FRAMEWORK.md       the rules, and the marker for the root of the repository
 SECURITY.md        known limits, and how to report a problem
 scripts/           shared: credentials (fsr.py), the runner (run.py), the window (go_gate.py)
 box/               the registry entry for your FortiSOAR (yours stays on your machine)
-sdwan-aws/         one folder per solution: README, skills, scripts, connector, tests
+sdwan-bgp-loopback/         one folder per solution: README, skills, scripts, connector, tests
 ```
 
 ## Safety, in short

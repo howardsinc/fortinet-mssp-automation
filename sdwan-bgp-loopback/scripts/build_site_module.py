@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Design rung 6: the module `dhoward_sdwan_sites` and its form. One record is one site.
 
-    python scripts/run.py sdwan-aws/scripts/build_site_module.py plan
-    python scripts/run.py sdwan-aws/scripts/build_site_module.py build
-    python scripts/run.py sdwan-aws/scripts/build_site_module.py smoke
-    python scripts/run.py sdwan-aws/scripts/build_site_module.py remove
+    python scripts/run.py sdwan-bgp-loopback/scripts/build_site_module.py plan
+    python scripts/run.py sdwan-bgp-loopback/scripts/build_site_module.py build
+    python scripts/run.py sdwan-bgp-loopback/scripts/build_site_module.py smoke
+    python scripts/run.py sdwan-bgp-loopback/scripts/build_site_module.py remove
 
 plan     prints what build would write. Writes nothing.
 build    three picklists, the module staged, PUBLISH, then the role grant. Publishing reloads the

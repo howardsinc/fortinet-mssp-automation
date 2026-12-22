@@ -1,4 +1,4 @@
-# sdwan-aws: deploy an SD-WAN spoke through FortiSOAR
+# sdwan-bgp-loopback: deploy an SD-WAN spoke through FortiSOAR
 
 An agent deploys a new SD-WAN site from one site file. FortiSOAR does the work on the FortiGate:
 it checks the values, renders the FortiOS configuration, takes a snapshot, pushes, reads everything
@@ -7,6 +7,12 @@ record in the FortiSOAR GUI.
 
 The design is FortiOS 7.6.8 SD-WAN with dynamic BGP on loopback, two hubs and ADVPN 2.0. The test
 gates are FortiGate-VMs in AWS.
+
+**Where the FortiGate runs is not part of the run.** FortiSOAR reaches the gate over SSH and talks
+to FortiOS. It calls no cloud's API. So the gate can be a FortiGate-VM in AWS, in another public
+cloud or in a private cloud, or a hardware FortiGate. Only AWS is proven so far:
+`skills/sdwan-fortisoar/references/platforms.md` keeps the list, says what a gate needs on each platform, and how
+a platform gets onto it.
 
 ## What it can do today
 
@@ -46,7 +52,8 @@ number of VLANs on the LAN port.
 | Installing the solution on a second FortiSOAR from this repository alone | **Not proven.** It was built once, on one box, by its author. The steps under "Install it" follow the code; nobody has run them on a second box |
 | Typing the customer's configuration into the GUI form | **Not proven.** On the author's box it was written through the API by a lab script |
 | The install check, `install_check.py` | On a box that has the whole solution: **proven** on 2026-12-16 on the author's box, from this layout (`RESULT: installed`). An empty box, the half-finished states, the stops, a busy box and a refused key: by its offline test only, 59 checks with stand-in answers |
-| An agent installs from the skill `sdwan-install` | **Not proven.** The skill is written from the code and from the one install the author did. Nobody has run it on a box that lacks the solution |
+| An agent installs from the skill's install job | **Not proven.** The job file is written from the code and from the one install the author did. Nobody has run it on a box that lacks the solution |
+| A FortiGate anywhere but in AWS: another public cloud, a private cloud, hardware | **Not proven.** Nobody has run it there. The run itself has nothing that belongs to one platform; `skills/sdwan-fortisoar/references/platforms.md` lists what to check |
 | A static WAN, a single-circuit site, a 5G circuit, through the agent's tool | Not proven |
 | FortiSOAR versions other than 8.0.1, FortiOS versions other than 7.6.8 | Not tried |
 
@@ -73,13 +80,13 @@ Do the three steps under "Register your box" in `FRAMEWORK.md` first. Then run e
 the root of the repository. **Every step below writes on your box.** None of them touches a
 FortiGate.
 
-**An agent can do this with you.** Give it the skill file `skills/sdwan-install/SKILL.md` and ask
-it to install the solution. It runs the steps below and stops at step 2, which is yours.
+**An agent can do this with you.** Give it the skill, the folder `skills/sdwan-fortisoar/`, and ask it to install
+the solution. Its install job runs the steps below and stops at step 2, which is yours.
 
 **Where does my box stand?** This reads the box, writes nothing, and names the next step:
 
 ```
-python scripts/run.py sdwan-aws/scripts/install_check.py
+python scripts/run.py sdwan-bgp-loopback/scripts/install_check.py
 ```
 
 A read that fails ends it with exit code 1 and names no install step: it never takes a busy box or a refused
@@ -91,7 +98,7 @@ every new site record would start two runs on the same gate.
 1. **The connector.** Packs the folder `connector/dhoward-sdwan-provision` and installs it.
 
    ```
-   python scripts/run.py sdwan-aws/scripts/connector_test.py install
+   python scripts/run.py sdwan-bgp-loopback/scripts/connector_test.py install
    ```
 
    On a box that has no configuration for the connector yet, the script installs the connector,
@@ -115,15 +122,15 @@ every new site record would start two runs on the same gate.
    inputs that must be refused, and removes the configuration again.
 
    ```
-   python scripts/run.py sdwan-aws/scripts/connector_test.py lab
+   python scripts/run.py sdwan-bgp-loopback/scripts/connector_test.py lab
    ```
 
 4. **The module**, which is the form and the record for a site.
 
    ```
-   python scripts/run.py sdwan-aws/scripts/build_site_module.py plan
-   python scripts/run.py sdwan-aws/scripts/build_site_module.py build
-   python scripts/run.py sdwan-aws/scripts/build_site_module.py smoke
+   python scripts/run.py sdwan-bgp-loopback/scripts/build_site_module.py plan
+   python scripts/run.py sdwan-bgp-loopback/scripts/build_site_module.py build
+   python scripts/run.py sdwan-bgp-loopback/scripts/build_site_module.py smoke
    ```
 
    `plan` writes nothing. `build` publishes the module, which logs GUI users out for about a
@@ -135,19 +142,19 @@ every new site record would start two runs on the same gate.
 5. **The playbook.** It needs the configuration `sdwan-lab` of step 2.
 
    ```
-   python scripts/run.py sdwan-aws/scripts/build_provision_playbook.py --dry-run
-   python scripts/run.py sdwan-aws/scripts/build_provision_playbook.py
+   python scripts/run.py sdwan-bgp-loopback/scripts/build_provision_playbook.py --dry-run
+   python scripts/run.py sdwan-bgp-loopback/scripts/build_provision_playbook.py
    ```
 
    The dry run prints a warning that the trigger has no filter. That is the design: the playbook
-   starts on every new site record. The build writes `sdwan-aws/built-provision-site.json`, which
+   starts on every new site record. The build writes `sdwan-bgp-loopback/built-provision-site.json`, which
    is git-ignored, and refuses to run a second time while that file exists.
 
 6. **Check.** The list answers `no site record`. If the module is missing, or the key may not read
    it, the command stops and says so.
 
    ```
-   python scripts/run.py sdwan-aws/scripts/site_deploy.py list
+   python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py list
    ```
 
 Write one row in `CHANGES.md` for the sitting.
@@ -159,14 +166,14 @@ Removing the module publishes again, so GUI users are logged out once more. The 
 
 ## Run it
 
-Give your agent the skill file, `skills/sdwan-site-deploy/SKILL.md`, and ask for a site. The skill
-tells it every step. By hand, the same thing is four commands:
+Give your agent the skill, the folder `skills/sdwan-fortisoar/`, and ask for a site. Its deploy job tells it every
+step. By hand, the same thing is four commands:
 
 ```
-python scripts/run.py sdwan-aws/scripts/site_deploy.py template
-python scripts/run.py sdwan-aws/scripts/site_deploy.py check  --site <file> --gate <gate>
-python scripts/run.py sdwan-aws/scripts/site_deploy.py deploy --site <file> --gate <gate>
-python scripts/run.py sdwan-aws/scripts/site_deploy.py access --key <site key>
+python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py template
+python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py check  --site <file> --gate <gate>
+python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py deploy --site <file> --gate <gate>
+python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py access --key <site key>
 ```
 
 `deploy` asks the owner's window first and stops on `NO GO`. `FRAMEWORK.md` says how the owner
@@ -231,14 +238,16 @@ was started:
 
 | Path | What it is |
 |---|---|
-| `skills/sdwan-site-deploy/SKILL.md` | The agent's instructions for deploying a site |
-| `skills/sdwan-install/SKILL.md` | The agent's instructions for installing the solution on a box |
+| `skills/sdwan-fortisoar/SKILL.md` | The skill's front door: which job to read, the platforms, the rules that hold in every job. This folder is what gets published to a skill marketplace |
+| `skills/sdwan-fortisoar/references/install.md` | The agent's instructions for installing the solution on a box |
+| `skills/sdwan-fortisoar/references/deploy.md` | The agent's instructions for deploying a site |
+| `skills/sdwan-fortisoar/references/platforms.md` | What a gate needs in AWS, in another cloud, in a private cloud and on hardware; which platforms are proven |
 | `scripts/site_deploy.py` | The agent's tool: `template`, `check`, `deploy`, `access`, `status`, `list`, `remove` |
 | `scripts/connector_test.py`, `build_site_module.py`, `build_provision_playbook.py` | Install the solution on a box |
 | `scripts/install_check.py` | Reads where the installation stands on the box and names the next step. Writes nothing |
 | `scripts/run_from_box.py` | Single device operations through the box. `restore` and `hash` work on any gate the box has a configuration for. The other steps read a local checkout of the reference design, which you do not have |
-| `scripts/connector_offline_test.py` | 127 checks with no box and no device: `python sdwan-aws/scripts/connector_offline_test.py` |
-| `scripts/install_check_offline_test.py` | 59 checks of the install check, with no box: `python sdwan-aws/scripts/install_check_offline_test.py` |
+| `scripts/connector_offline_test.py` | 127 checks with no box and no device: `python sdwan-bgp-loopback/scripts/connector_offline_test.py` |
+| `scripts/install_check_offline_test.py` | 59 checks of the install check, with no box: `python sdwan-bgp-loopback/scripts/install_check_offline_test.py` |
 | `connector/` | The connector, and `README.md` with its configurations and each operation |
 | `examples/site-12.yaml` | A site file as the lab deployed it. The LAN address is the lab's: change it for your gate |
 | `examples/customer-values.yaml` | The customer values, commented, with documentation addresses |
@@ -249,5 +258,6 @@ was started:
 
 1. Install on a second FortiSOAR from this repository alone, a script for the configurations, and
    a setting for the prefix.
-2. Create the FortiGate-VM in AWS and license it, so a site starts from nothing.
+2. Create the FortiGate-VM and license it, so a site starts from nothing: AWS first, then one
+   platform at a time. The install and the deployment do not change with the platform.
 3. Deploy a hub.

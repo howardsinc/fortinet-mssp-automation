@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Drive the run on a lab gate THROUGH THE BOX: the connector's device operations, one call each.
 
-    python scripts/run.py sdwan-aws/scripts/run_from_box.py customer --lab <lab repo>
-    python scripts/run.py sdwan-aws/scripts/run_from_box.py check    --lab <lab repo> --site <site.yaml>
-    python scripts/run.py sdwan-aws/scripts/run_from_box.py undo     --lab <lab repo>
-    python scripts/run.py sdwan-aws/scripts/run_from_box.py provision --lab <lab repo> --site <site.yaml>
-    python scripts/run.py sdwan-aws/scripts/run_from_box.py restore  [--lab <lab repo>] --revision N
-    python scripts/run.py sdwan-aws/scripts/run_from_box.py hash     [--lab <lab repo>]
+    python scripts/run.py sdwan-bgp-loopback/scripts/run_from_box.py customer --lab <lab repo>
+    python scripts/run.py sdwan-bgp-loopback/scripts/run_from_box.py check    --lab <lab repo> --site <site.yaml>
+    python scripts/run.py sdwan-bgp-loopback/scripts/run_from_box.py undo     --lab <lab repo>
+    python scripts/run.py sdwan-bgp-loopback/scripts/run_from_box.py provision --lab <lab repo> --site <site.yaml>
+    python scripts/run.py sdwan-bgp-loopback/scripts/run_from_box.py restore  [--lab <lab repo>] --revision N
+    python scripts/run.py sdwan-bgp-loopback/scripts/run_from_box.py hash     [--lab <lab repo>]
 
 customer    makes (or replaces) the configuration `sdwan-lab` of the connector: the lab as one customer.
             Its values come from the lab's Terraform inventory, its tunnel key and login from the
@@ -82,7 +82,7 @@ def host_of(a, device):
 def customer_config():
     hits = [c for c in configurations() if c.get("name") == CUSTOMER]
     if not hits:
-        sys.exit(f"no configuration named {CUSTOMER}: create it first (sdwan-aws/README.md, Install step 2)")
+        sys.exit(f"no configuration named {CUSTOMER}: create it first (sdwan-bgp-loopback/README.md, Install step 2)")
     return hits[0]["config_id"]
 
 

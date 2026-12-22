@@ -1,18 +1,17 @@
----
-name: sdwan-install
-description: Install the sdwan-aws solution (the SD-WAN spoke deployment for FortiOS 7.6.8) on a FortiSOAR box, from a clone of the fortinet-mssp-automation repository. Use when someone asks to install, set up, build out or onboard the SD-WAN provisioning solution on a FortiSOAR, to check whether it is installed, to finish an install that was interrupted, or to remove it. One read-only check says where the box stands and names the next step. Deploying a site afterwards is the skill sdwan-site-deploy.
----
-
 # Install the SD-WAN solution on a FortiSOAR
 
+This is the install job of the skill `sdwan-fortisoar`. Its front door, `SKILL.md`, says which job
+to read. What a FortiGate needs on each platform is in `platforms.md`, beside this file.
+
 The install puts four things on a FortiSOAR box: a connector, its configurations, a module with its
-form, and a playbook. After it, the skill `sdwan-site-deploy` can deploy a site. **Nothing in this
-skill logs in to a FortiGate or changes one.**
+form, and a playbook. After it, the deploy job (`deploy.md`, beside this file) can deploy a site.
+**Nothing in this job logs in to a FortiGate or changes one,** so it is the same on every
+platform the gates run on.
 
 You do not work from a list in your head. One check reads the box and names the next step:
 
 ```
-python scripts/run.py sdwan-aws/scripts/install_check.py
+python scripts/run.py sdwan-bgp-loopback/scripts/install_check.py
 ```
 
 You run it, do the one thing it names, and run it again, until it says `RESULT: installed`. One
@@ -44,12 +43,12 @@ operator's access to the box, come with the clone.
 - **If the operator says there is no clone yet,** ask where to put it, then clone one release
   tag and nothing else:
   `git clone --branch <tag> https://github.com/howardsinc/fortinet-mssp-automation.git <folder>`.
-  This skill and its check are in the repository from release `v0.2.0` on. Use the newest tag
-  unless the operator names another:
+  The paths in this file are those of release `v0.3.0` and later. Use the newest tag unless the
+  operator names another:
   `git ls-remote --tags https://github.com/howardsinc/fortinet-mssp-automation.git` lists them.
   Then `pip install -r requirements.txt` from the root.
-- **A clone that is older than `v0.2.0`** has no `sdwan-aws/scripts/install_check.py`. Say so and
-  stop: the operator updates the clone. Do not install from memory without the check.
+- **A clone that is older than `v0.3.0`** has no folder `sdwan-bgp-loopback`. Say so and stop: the operator
+  updates the clone. Do not install from memory without the check.
 - **The box must be registered in the clone**, and the operator's access set up: the three steps
   under "Register your box" in `FRAMEWORK.md`. Those are the operator's to do, not yours. The check
   refuses a clone with no registered box, because nothing would then guard against the wrong box.
@@ -66,7 +65,7 @@ use that one for every command.
 **1. Prove the clone is whole.** No box and no device is needed:
 
 ```
-python sdwan-aws/scripts/connector_offline_test.py
+python sdwan-bgp-loopback/scripts/connector_offline_test.py
 ```
 
 It ends `all offline tests passed`. If it stops with `ModuleNotFoundError`, the requirements are
@@ -77,7 +76,7 @@ line endings is the usual cause.
 **2. Read the box.**
 
 ```
-python scripts/run.py sdwan-aws/scripts/install_check.py
+python scripts/run.py sdwan-bgp-loopback/scripts/install_check.py
 ```
 
 | It ends | Exit code | Meaning |
@@ -125,15 +124,15 @@ The steps, in the order the check will name them:
 
 | Step | Command | It went well when | Writes on the box |
 |---|---|---|---|
-| The connector | `python scripts/run.py sdwan-aws/scripts/connector_test.py install` | it prints `2 install   -> 200` or `201`, then `3 find` with the version. **On a box with no configuration yet it then stops at `4 config` with exit code 1, and names a configuration that is missing. That is the expected ending.** Then run the check, whatever `3 find` said about `active` and `status`: the check tells you whether the box has taken the connector, or to wait. Run this step only when the check names it, which is only when the connector is not on the box: on a box that already has a configuration named `spoke-2` it would go on to an SSH handshake with that gate | the connector |
-| The connector's own check | `python scripts/run.py sdwan-aws/scripts/connector_test.py lab` | the last line is `rung 2 on the box: all checks passed`, exit code 0. The check names it until the module is built; run it once in a sitting. **If it does not pass, stop: the owner is not asked to type anything for a connector that fails its own check** | one configuration named `golden-fixture`, with a made-up key, which it removes again |
+| The connector | `python scripts/run.py sdwan-bgp-loopback/scripts/connector_test.py install` | it prints `2 install   -> 200` or `201`, then `3 find` with the version. **On a box with no configuration yet it then stops at `4 config` with exit code 1, and names a configuration that is missing. That is the expected ending.** Then run the check, whatever `3 find` said about `active` and `status`: the check tells you whether the box has taken the connector, or to wait. Run this step only when the check names it, which is only when the connector is not on the box: on a box that already has a configuration named `spoke-2` it would go on to an SSH handshake with that gate | the connector |
+| The connector's own check | `python scripts/run.py sdwan-bgp-loopback/scripts/connector_test.py lab` | the last line is `rung 2 on the box: all checks passed`, exit code 0. The check names it until the module is built; run it once in a sitting. **If it does not pass, stop: the owner is not asked to type anything for a connector that fails its own check** | one configuration named `golden-fixture`, with a made-up key, which it removes again |
 | The configurations | none: the owner's step | the check no longer says `NEXT (owner)` | the owner, in the GUI |
-| The module, 1 | `python scripts/run.py sdwan-aws/scripts/build_site_module.py plan` | it lists 36 fields and ends `already staged: False; already live: False` | nothing |
-| The module, 2 | `python scripts/run.py sdwan-aws/scripts/build_site_module.py build` | the last line is `built`. It waits for the box to register the module: give the command a time limit of fifteen minutes. Then run the check | three picklists, the module, a publish, a role grant |
-| The module's test | `python scripts/run.py sdwan-aws/scripts/build_site_module.py smoke` | `the typed values kept = True`, the second record `refused`, `record deleted`, exit code 0. The check names it together with the playbook, as the first of three commands. **Without that ending no playbook is built** | one record, which it deletes again |
-| The playbook, 1 | `python scripts/run.py sdwan-aws/scripts/build_provision_playbook.py --dry-run` | it prints `36 steps, 35 routes`. The warning that the trigger has no filter is the design: the playbook starts on every new site record | nothing |
-| The playbook, 2 | `python scripts/run.py sdwan-aws/scripts/build_provision_playbook.py` | the read-back line ends `-> OK`, with `steps 36/36 routes 35/35 trigger_ok=True isActive=True` | the collection and the playbook, active |
-| The end | `python scripts/run.py sdwan-aws/scripts/install_check.py`, then `python scripts/run.py sdwan-aws/scripts/site_deploy.py list` | `RESULT: installed`, and the list answers `no site record` | nothing |
+| The module, 1 | `python scripts/run.py sdwan-bgp-loopback/scripts/build_site_module.py plan` | it lists 36 fields and ends `already staged: False; already live: False` | nothing |
+| The module, 2 | `python scripts/run.py sdwan-bgp-loopback/scripts/build_site_module.py build` | the last line is `built`. It waits for the box to register the module: give the command a time limit of fifteen minutes. Then run the check | three picklists, the module, a publish, a role grant |
+| The module's test | `python scripts/run.py sdwan-bgp-loopback/scripts/build_site_module.py smoke` | `the typed values kept = True`, the second record `refused`, `record deleted`, exit code 0. The check names it together with the playbook, as the first of three commands. **Without that ending no playbook is built** | one record, which it deletes again |
+| The playbook, 1 | `python scripts/run.py sdwan-bgp-loopback/scripts/build_provision_playbook.py --dry-run` | it prints `36 steps, 35 routes`. The warning that the trigger has no filter is the design: the playbook starts on every new site record | nothing |
+| The playbook, 2 | `python scripts/run.py sdwan-bgp-loopback/scripts/build_provision_playbook.py` | the read-back line ends `-> OK`, with `steps 36/36 routes 35/35 trigger_ok=True isActive=True` | the collection and the playbook, active |
+| The end | `python scripts/run.py sdwan-bgp-loopback/scripts/install_check.py`, then `python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py list` | `RESULT: installed`, and the list answers `no site record` | nothing |
 
 Two of these leave nothing behind for the check to read: the connector's own check (`lab`) and
 the module's test (`smoke`). So the check names them itself, at the only moments they belong:
@@ -141,7 +140,7 @@ the module's test (`smoke`). So the check names them itself, at the only moments
 playbook is on the box. You never have to remember whether they ran: run them when the check
 names them. Repeating `lab` in a later sitting does no harm.
 
-The order differs from `sdwan-aws/README.md` in two places. There the connector's own check is
+The order differs from `sdwan-bgp-loopback/README.md` in two places. There the connector's own check is
 step 3, after the configurations. Here it runs before them: it needs no configuration, and a
 connector that fails it should not cost the owner their typing. And the README lists `smoke` at
 the end of step 4, where the check names it at the start of step 5: the same moment, after the
@@ -156,7 +155,7 @@ stop. Do not offer to do any of it another way.
 In the FortiSOAR GUI, open the connector "DHOWARD SD-WAN Provision" and add two kinds of configuration.
 
 1. One named exactly  sdwan-lab  (the name is fixed in this release):
-     Customer values   the text of sdwan-aws/examples/customer-values.yaml, with your own values
+     Customer values   the text of sdwan-bgp-loopback/examples/customer-values.yaml, with your own values
      Tunnel key        the pre-shared key of your overlay
      Username          an administrator on the gates
      Password          its password
@@ -178,7 +177,7 @@ wait for your word: "done" is also your word for that.
 - The owner's "done" is their word for the logout of the module step. Say that it starts now,
   and go on without asking again.
 - When the owner says it is done, run the check with those names:
-  `python scripts/run.py sdwan-aws/scripts/install_check.py --gate <gate> [--gate <gate> ...]`.
+  `python scripts/run.py sdwan-bgp-loopback/scripts/install_check.py --gate <gate> [--gate <gate> ...]`.
   It says which fields are filled, never what is in them, and it has the box validate the
   customer values. If something is missing it says `NEXT (owner)` again and names the field: pass
   that on. If the box does not accept the customer values, the check does not repeat the box's
@@ -231,7 +230,7 @@ wait for your word: "done" is also your word for that.
 3. **No device.** An install logs in to no FortiGate. Do not run `connector_test.py status` or
    `connector_test.py run`, any step of `run_from_box.py`, or a deployment, to "test" the install:
    `run` writes whatever it is given to a gate and asks no window. The first deployment is a job
-   for the skill `sdwan-site-deploy`, inside the owner's window.
+   for the deploy job (`deploy.md`), inside the owner's window.
 4. **No secret passes through you.** Not the API key, not the device login, not the tunnel key.
    Do not open the credential file, and do not read a connector's configuration yourself: the
    check does, and prints only which fields are filled.
@@ -245,7 +244,7 @@ wait for your word: "done" is also your word for that.
 
 ## Write it down, and report
 
-`sdwan-aws/CHANGES.md` gets one row for the sitting, added at the bottom:
+`sdwan-bgp-loopback/CHANGES.md` gets one row for the sitting, added at the bottom:
 
 | Cell | For an install |
 |---|---|
@@ -267,9 +266,9 @@ Only on the owner's word, and say first what goes with it: every site record, th
 with their logins and the tunnel key, and one more logout of the GUI users.
 
 ```
-python scripts/run.py sdwan-aws/scripts/build_provision_playbook.py --remove
-python scripts/run.py sdwan-aws/scripts/build_site_module.py remove
-python scripts/run.py sdwan-aws/scripts/connector_test.py uninstall
+python scripts/run.py sdwan-bgp-loopback/scripts/build_provision_playbook.py --remove
+python scripts/run.py sdwan-bgp-loopback/scripts/build_site_module.py remove
+python scripts/run.py sdwan-bgp-loopback/scripts/connector_test.py uninstall
 ```
 
 In that order: the playbook first, so that nothing starts on a record while the rest goes. Do not
@@ -282,9 +281,10 @@ connector, the module and the playbook say `missing`. Write the row in `CHANGES.
 - **Register the box or create the operator's key.** `FRAMEWORK.md`, "Register your box".
 - **Type the configurations.** The login and the tunnel key go from the owner's hands into the
   form. A script for the configurations is planned, not built.
-- **Create or prepare a FortiGate, or the hubs.** `sdwan-aws/README.md` says what a gate needs
-  before a site can be deployed on it.
-- **Deploy a site.** That is the skill `sdwan-site-deploy`.
+- **Create or prepare a FortiGate, or the hubs.** `sdwan-bgp-loopback/README.md` says what a gate needs
+  before a site can be deployed on it, and `platforms.md` what that means in AWS, in another
+  cloud, in a private cloud and on hardware.
+- **Deploy a site.** That is the deploy job, `deploy.md`.
 - **Upgrade a box that runs another version of the connector, or repair a playbook.** The check
   says `STOP` there, and the owner decides.
 - **Use another prefix or another customer name.** A setting for that is planned.
@@ -295,7 +295,7 @@ connector, the module and the playbook say `missing`. Write the row in `CHANGES.
 |---|---|
 | The install commands create a working solution | **Proven once**, by the author, on one FortiSOAR 8.0.1, in November 2026. There the configurations were written through the API by a lab script |
 | The check reads a box that has the whole solution | **Proven** on 2026-12-16 on the author's box, from this repository's layout: `RESULT: installed`, exit code 0. `build_site_module.py plan` and the playbook's `--dry-run` ran from this layout the same day and wrote nothing |
-| The check's other answers: an empty box, each half-finished state, each `STOP`, a busy box, a refused key | Proven by `python sdwan-aws/scripts/install_check_offline_test.py` only: 59 checks against stand-in answers, with no box |
+| The check's other answers: an empty box, each half-finished state, each `STOP`, a busy box, a refused key | Proven by `python sdwan-bgp-loopback/scripts/install_check_offline_test.py` only: 59 checks against stand-in answers, with no box |
 | An agent installs on a box that does not have the solution, from this file | **Not proven.** Nobody has run this skill, or the install commands, on a second FortiSOAR |
 | Customer values typed into the GUI form | **Not proven.** The check has the box validate them afterwards and says whether the box accepts them |
 | A key with a narrower role than `Full App Permissions`; a FortiSOAR other than 8.0.1 | Not tried |
@@ -307,11 +307,12 @@ that did not match this file.
 
 | Thing | Place |
 |---|---|
-| The check | `sdwan-aws/scripts/install_check.py` |
-| The install, step by step, for a person | `sdwan-aws/README.md`, "Install it on your FortiSOAR" |
-| The connector's form, field by field | `sdwan-aws/connector/README.md` |
-| The customer values, commented | `sdwan-aws/examples/customer-values.yaml` |
+| The check | `sdwan-bgp-loopback/scripts/install_check.py` |
+| The install, step by step, for a person | `sdwan-bgp-loopback/README.md`, "Install it on your FortiSOAR" |
+| The connector's form, field by field | `sdwan-bgp-loopback/connector/README.md` |
+| The customer values, commented | `sdwan-bgp-loopback/examples/customer-values.yaml` |
 | The rules, the box registry, the window | `FRAMEWORK.md`, `box/README.md` |
 | Known limits | `SECURITY.md` |
-| Every write on the box | `sdwan-aws/CHANGES.md` |
-| Deploying a site once this is done | `sdwan-aws/skills/sdwan-site-deploy/SKILL.md` |
+| Every write on the box | `sdwan-bgp-loopback/CHANGES.md` |
+| Deploying a site once this is done | `sdwan-bgp-loopback/skills/sdwan-fortisoar/references/deploy.md` |
+| What a gate needs on each platform | `sdwan-bgp-loopback/skills/sdwan-fortisoar/references/platforms.md` |

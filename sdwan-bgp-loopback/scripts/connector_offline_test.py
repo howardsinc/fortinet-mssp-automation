@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline tests of the connector: no box, no FortiGate, no login. Run before every install.
 
-    python sdwan-aws/scripts/connector_offline_test.py
+    python sdwan-bgp-loopback/scripts/connector_offline_test.py
 
 It loads connector.py by path and replaces the SSH session with a scripted one, so the loop of
 run_commands (send, detect a refused line, stop, unwind, mask) is tested without a device.

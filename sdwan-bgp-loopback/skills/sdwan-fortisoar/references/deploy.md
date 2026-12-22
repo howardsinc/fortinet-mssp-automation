@@ -1,9 +1,8 @@
----
-name: sdwan-site-deploy
-description: Deploy a new SD-WAN site (a FortiOS 7.6.8 spoke onto the existing hubs) through FortiSOAR, from a site file, without the GUI. Use when someone asks to deploy, provision, onboard or ZTP a new SD-WAN site, spoke or branch with the sdwan-aws solution, to check a site's values before a deployment, or to read how a site's deployment ended. One command checks the values with no device touched; one command provisions the FortiGate and waits for the proof. The record it creates is the one a person sees in the FortiSOAR GUI.
----
-
 # Deploy a new SD-WAN site through FortiSOAR
+
+This is the deploy job of the skill `sdwan-fortisoar`. Its front door, `SKILL.md`, says which job
+to read. The run talks to FortiOS over SSH and calls no cloud's API, so these steps are the same
+wherever the FortiGate runs. What differs by platform is in `platforms.md`, beside this file.
 
 You write one site file. One command turns it into a site record on FortiSOAR, and the playbook
 `DHOWARD > SD-WAN > Provision site` does the rest: it validates the values, renders the FortiOS
@@ -22,7 +21,7 @@ can give, and the tool stops by itself when one is missing:
 
 | Needed | Who gives it |
 |---|---|
-| A FortiSOAR with the `sdwan-aws` solution installed | The owner of the box. `sdwan-aws/README.md` has the install steps; they are not part of this skill. The skill `sdwan-install` walks an agent through them |
+| A FortiSOAR with the `sdwan-bgp-loopback` solution installed | The owner of the box. The install job, `install.md` beside this file, walks an agent through it |
 | The operator's access to that box | The operator, with `python scripts/fsr.py --setup` in their own terminal. Never ask for a key and never print one |
 | The owner's window for the FortiGate | The owner, by hand, in one file on the operator's machine. An agent never edits it |
 
@@ -37,8 +36,9 @@ operator's access to the box, come with the clone.
 - An agent whose shell starts somewhere else does that first (FortiAgent starts in a folder of its
   own for the session) and may be asked once to approve the clone's folder.
 - **If you do not know where the clone is, ask the operator for the path.** Do not search the disk.
-- **If the operator says there is no clone yet,** ask which release to use and where to put it,
-  then clone that tag and nothing else:
+- **If the operator says there is no clone yet,** ask where to put it, then clone one release
+  tag and nothing else. The paths in this file are those of release `v0.3.0` and later; use the
+  newest tag unless the operator names another:
   `git clone --branch <tag> https://github.com/howardsinc/fortinet-mssp-automation.git <folder>`.
   The operator then registers the box and sets up their access: the three steps under "Register
   your box" in `FRAMEWORK.md`. Those are theirs to do, not yours.
@@ -47,7 +47,7 @@ Every command below is one line, typed as written, from that root. The tool runs
 `scripts/run.py`, which brings the operator's access to the box:
 
 ```
-python scripts/run.py sdwan-aws/scripts/site_deploy.py <step> ...
+python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py <step> ...
 ```
 
 The steps are `template`, `check`, `deploy`, `access`, `status`, `list` and `remove`.
@@ -76,21 +76,21 @@ repository, for example `~/.fortisoar/sites/<key>.yaml`: it can hold a public ad
 | `site_id` | any free whole number. It decides the loopback address, nothing else needs to match it |
 | `mgmt_address` | where FortiSOAR reaches the gate by SSH: the public address of the WAN1 port. **Leave it out for a gate the box already knows**: with `--gate <gate>` the tool reads the address from the box, and your machine needs none. **An address in the file wins over the gate's own:** the run then goes to the address in the file, whatever `--gate` says. The template prints this line with a placeholder address: delete the line for a gate the box knows |
 | `serial` | optional, recommended for a real site: the run refuses a device with another serial |
-| `lan_port`, `lan_ip`, `lan_mask` | the LAN port and the FortiGate's address on it. Always static, any private subnet. **On a cloud gate it must be the address the cloud gave that port** |
+| `lan_port`, `lan_ip`, `lan_mask` | the LAN port and the FortiGate's address on it. Always static, any private subnet. **On a cloud gate it must be the address the cloud gave that port** (`platforms.md`) |
 | `transports` | the circuits, WAN1 first. **DHCP is the default: a name and a port, nothing more.** A static circuit adds `mode: static`, `ip`, `mask`, `gateway`. Names: `WAN1`, `WAN2`, `5G` |
-| `vlans` | optional. VLANs on the LAN port: `id`, and the FortiGate's `ip` and `mask` in each |
+| `vlans` | optional. VLANs on the LAN port: `id`, and the FortiGate's `ip` and `mask` in each. On a public cloud read `platforms.md` first: the gate gets the interfaces, the cloud's network may not carry the tags |
 
-`sdwan-aws/examples/site-12.yaml` is a complete file as the author's lab deployed it. Its LAN
+`sdwan-bgp-loopback/examples/site-12.yaml` is a complete file as the author's lab deployed it. Its LAN
 address belongs to that lab's gate: change it for yours.
 
 **2. Check the values. No device is touched.** The tool needs the management address even here.
 
 ```
 # a gate the box already knows: the file states no address
-python scripts/run.py sdwan-aws/scripts/site_deploy.py check --site <file> --gate <gate>
+python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py check --site <file> --gate <gate>
 
 # a site whose file states mgmt_address
-python scripts/run.py sdwan-aws/scripts/site_deploy.py check --site <file>
+python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py check --site <file>
 ```
 
 The tool says where it took the address from and never prints it.
@@ -105,7 +105,7 @@ this site already exists" for what happens to an earlier one.
 **3. Deploy. This writes to the FortiGate.**
 
 ```
-python scripts/run.py sdwan-aws/scripts/site_deploy.py deploy --site <file> --gate <gate>
+python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py deploy --site <file> --gate <gate>
 ```
 
 `--gate` is always required here. The tool asks the owner's window first and
@@ -134,7 +134,7 @@ first, nothing is lost: the playbook finishes on the box. Read the result with t
 **5. Hand the site over.** After `Proven`, give the operator the way to look for themselves:
 
 ```
-python scripts/run.py sdwan-aws/scripts/site_deploy.py access --key <key>
+python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py access --key <key>
 ```
 
 It prints the link to the site's record in FortiSOAR, which shows the box's address, and for the
@@ -147,7 +147,7 @@ This is the one step that prints the gate's address and the box's address, and t
 only reader it is meant for. Not the change log, not a commit, not a file. If the operator is sharing their screen or
 recording, ask before you run it.
 
-**6. Write it down.** `sdwan-aws/CHANGES.md` gets one row per sitting that wrote on the box, added
+**6. Write it down.** `sdwan-bgp-loopback/CHANGES.md` gets one row per sitting that wrote on the box, added
 at the bottom. It names every record the sitting created or replaced. Its seven cells:
 
 | Cell | For a deployment |
@@ -218,9 +218,9 @@ Bringing a gate into this state is not part of this skill. It goes back to the o
 
 ## What this skill does not do
 
-- **Install the solution on a FortiSOAR.** That is done once, on the owner's word, from
-  `sdwan-aws/README.md`. The skill `sdwan-aws/skills/sdwan-install/SKILL.md` is for that job.
-- **Create the FortiGate.** The virtual machine or the box, its licence, its public address and the
+- **Install the solution on a FortiSOAR.** That is done once, on the owner's word. The install job,
+  `install.md`, is for that.
+- **Create the FortiGate.** `platforms.md` says what a gate needs on each platform. The virtual machine or the box, its licence, its public address and the
   rule that lets FortiSOAR reach it by SSH come first and are the owner's call.
 - **Start from a factory default.** A gate fresh from the factory does not have the administrator
   login the box uses and may have no licence. Bringing it to the starting state is not automated
@@ -241,13 +241,13 @@ back to that state. The gate reboots, which takes about two minutes.
 ```
 # which revisions does the gate hold, and what is the hash of its running configuration?
 # (one read-only login)
-python scripts/run.py sdwan-aws/scripts/run_from_box.py hash --device <gate>
+python scripts/run.py sdwan-bgp-loopback/scripts/run_from_box.py hash --device <gate>
 
 # put the gate back to a revision the owner names (THE GATE REBOOTS)
-python scripts/run.py sdwan-aws/scripts/run_from_box.py restore --device <gate> --revision <N>
+python scripts/run.py sdwan-bgp-loopback/scripts/run_from_box.py restore --device <gate> --revision <N>
 
 # deploy a site on it
-python scripts/run.py sdwan-aws/scripts/site_deploy.py deploy --site <file> --gate <gate>
+python scripts/run.py sdwan-bgp-loopback/scripts/site_deploy.py deploy --site <file> --gate <gate>
 ```
 
 **Only reset a gate when you were asked to.** When the owner says a gate is ready, it is: deploy.
@@ -259,6 +259,9 @@ lab's gates keep the 20 newest), and the oldest is deleted when a new one is sav
 prints the configuration's hash: the owner knows which hash their starting state has.
 
 ## Proven
+
+Every run below was on FortiGate-VMs in AWS. No other platform has been tried: `platforms.md`
+keeps that list.
 
 All of this was proven on the author's lab: two hubs and a test spoke, FortiGate-VM 7.6.8 in AWS,
 FortiSOAR 8.0.1.
@@ -287,8 +290,8 @@ a second FortiSOAR.
 
 | Thing | Place |
 |---|---|
-| The tool | `sdwan-aws/scripts/site_deploy.py` |
-| What the solution does, needs and has proven; how it is installed | `sdwan-aws/README.md` |
-| Every write on the box and on a gate | `sdwan-aws/CHANGES.md` |
-| The connector the playbook calls, operation by operation | `sdwan-aws/connector/README.md` |
+| The tool | `sdwan-bgp-loopback/scripts/site_deploy.py` |
+| What the solution does, needs and has proven; how it is installed | `sdwan-bgp-loopback/README.md` |
+| Every write on the box and on a gate | `sdwan-bgp-loopback/CHANGES.md` |
+| The connector the playbook calls, operation by operation | `sdwan-bgp-loopback/connector/README.md` |
 | The window, and how the owner opens it | `scripts/go_gate.py`, `FRAMEWORK.md` |

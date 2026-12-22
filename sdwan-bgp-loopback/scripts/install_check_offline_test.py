@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline tests of install_check.py: every state an installation can be in, with no box and no device.
 
-    python sdwan-aws/scripts/install_check_offline_test.py
+    python sdwan-bgp-loopback/scripts/install_check_offline_test.py
 
 Three things are tested. `assess`, which turns what was read into the RESULT and the NEXT lines:
 for each state, is the next step the right one, and is it never a step that would write twice?

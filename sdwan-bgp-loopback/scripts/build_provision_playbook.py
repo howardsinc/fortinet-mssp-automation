@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Design rung 7: the playbook `DHOWARD > SD-WAN > Provision site`. One record, the whole run.
 
-    python scripts/run.py sdwan-aws/scripts/build_provision_playbook.py --dry-run
-    python scripts/run.py sdwan-aws/scripts/build_provision_playbook.py
-    python scripts/run.py sdwan-aws/scripts/build_provision_playbook.py --remove
+    python scripts/run.py sdwan-bgp-loopback/scripts/build_provision_playbook.py --dry-run
+    python scripts/run.py sdwan-bgp-loopback/scripts/build_provision_playbook.py
+    python scripts/run.py sdwan-bgp-loopback/scripts/build_provision_playbook.py --remove
 
 It starts when a record of the module `dhoward_sdwan_sites` is created. Saving the form is the
 approval, so everything that can refuse runs before the first write:
@@ -16,7 +16,7 @@ approval, so everything that can refuse runs before the first write:
 
 Every step that contacts the gate is one connector operation and one login. The playbook holds no
 logic of its own: each operation returns the sentence (`verdict`), the log line and the texts the
-record shows. The connector configuration is the customer `sdwan-lab` (sdwan-aws/README.md, Install step 2).
+record shows. The connector configuration is the customer `sdwan-lab` (sdwan-bgp-loopback/README.md, Install step 2).
 
 The built workflow is written to ../built-provision-site.json; `build` refuses to run twice.
 """
@@ -54,7 +54,7 @@ def customer_config():
     d = api("POST", f"/api/integration/connectors/{NAME}/{VER}/", {}, quiet=True) or {}
     hits = [c for c in d.get("configuration") or [] if c.get("name") == CUSTOMER]
     if not hits:
-        sys.exit(f"the connector has no configuration named {CUSTOMER}: create it first (sdwan-aws/README.md, Install step 2)")
+        sys.exit(f"the connector has no configuration named {CUSTOMER}: create it first (sdwan-bgp-loopback/README.md, Install step 2)")
     return hits[0]["config_id"]
 
 

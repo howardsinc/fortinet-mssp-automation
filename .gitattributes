@@ -11,6 +11,6 @@
 # The reference design's code is carried into this connector byte for byte and its SHA-256 is
 # pinned in lab/PIN.json. A template with Windows line endings renders a configuration with Windows
 # line endings, which is no longer what was proven, and the connector then refuses to render.
-sdwan-aws/connector/dhoward-sdwan-provision/lab/**      text eol=lf
-sdwan-aws/connector/dhoward-sdwan-provision/fgt_ssh.py  text eol=lf
-sdwan-aws/tests/lab-golden/**                           text eol=lf
+sdwan-bgp-loopback/connector/dhoward-sdwan-provision/lab/**      text eol=lf
+sdwan-bgp-loopback/connector/dhoward-sdwan-provision/fgt_ssh.py  text eol=lf
+sdwan-bgp-loopback/tests/lab-golden/**                           text eol=lf

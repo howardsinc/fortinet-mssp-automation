@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Where does the installation of this solution stand on the box? READS ONLY, and names the next step.
 
-    python scripts/run.py sdwan-aws/scripts/install_check.py
-    python scripts/run.py sdwan-aws/scripts/install_check.py --gate <gate> [--gate <gate> ...]
+    python scripts/run.py sdwan-bgp-loopback/scripts/install_check.py
+    python scripts/run.py sdwan-bgp-loopback/scripts/install_check.py --gate <gate> [--gate <gate> ...]
 
-It reads the four things the install creates (sdwan-aws/README.md, "Install it on your FortiSOAR"):
+It reads the four things the install creates (sdwan-bgp-loopback/README.md, "Install it on your FortiSOAR"):
 the connector, its configurations, the module with its picklists and role grant, and the playbook.
 Then it prints one line per thing, a RESULT line and what comes NEXT, and who does it:
 
@@ -59,7 +59,7 @@ PROVEN_ON = "8.0.1"
 # the customer's configuration: field in the form -> its title in the GUI
 NEEDED = (("tenant", "Customer values"), ("psk", "Tunnel key"), ("username", "Username"), ("password", "Password"))
 FIELDS = ("host", "username", "password", "tenant", "psk", "verify_pings")
-RUN = "python scripts/run.py sdwan-aws/scripts/"
+RUN = "python scripts/run.py sdwan-bgp-loopback/scripts/"
 CONN = "on the connector `DHOWARD SD-WAN Provision`, "
 
 
@@ -326,7 +326,7 @@ def assess(f):
         nxt.append("             If it says this a second time, stop, change nothing, and show the owner this output.")
         return rows, "not installed yet", nxt + notes, 2
     if all(state == "ok" for _n, _w, state, _t in rows):
-        nxt.append(f"NEXT: nothing to install. `{RUN}site_deploy.py list` answers; a site is deployed with the skill sdwan-site-deploy.")
+        nxt.append(f"NEXT: nothing to install. `{RUN}site_deploy.py list` answers; a site is deployed with the skill's deploy job (references/deploy.md).")
         return rows, "installed", nxt + notes, 0
     if not c:
         nxt.append(f"NEXT (agent): install step 1, the connector:  {RUN}connector_test.py install")
@@ -363,7 +363,7 @@ def assess(f):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Where the installation of sdwan-aws stands on the box. Reads only.")
+    ap = argparse.ArgumentParser(description="Where the installation of sdwan-bgp-loopback stands on the box. Reads only.")
     ap.add_argument("--gate", action="append", default=[], help="a FortiGate that must have a connector configuration with an address")
     a = ap.parse_args()
 
@@ -392,7 +392,7 @@ def main():
         sys.exit(f"the check could not read {e}.\n{why}\n"
                  "Nothing was concluded, and there is no next step from this run. Do not run an install command now.")
     rows, result, nxt, code = assess(f)
-    print(f"sdwan-aws install check: box `{fsr.BOX}`, FortiSOAR {f['version'] or 'version not read'}. Nothing was written.\n")
+    print(f"sdwan-bgp-loopback install check: box `{fsr.BOX}`, FortiSOAR {f['version'] or 'version not read'}. Nothing was written.\n")
     for n, what, state, text in rows:
         print(f"  {n} {what:<15} {state:<8} {text}")
     print(f"  - {'site records':<15} {'':<8} " + ("this key may not read them" if f["records_denied"] else

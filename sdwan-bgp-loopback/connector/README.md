@@ -112,8 +112,8 @@ FortiSOAR 8.0.1, connector runtime Python 3.12.15, FortiGate-VM 7.6.8 in AWS, on
 From the root of the repository.
 
 ```
-python sdwan-aws/scripts/connector_offline_test.py
-python scripts/run.py sdwan-aws/scripts/connector_test.py lab
+python sdwan-bgp-loopback/scripts/connector_offline_test.py
+python scripts/run.py sdwan-bgp-loopback/scripts/connector_test.py lab
 ```
 
 - The first needs no box and no device: 127 checks.
